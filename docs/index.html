@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2b134">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dog Duty">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="capacitor.js"></script>
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<title>The Dog You Wish You Had</title>
+<meta name="claude:search" content="A family dog app with a weekly dog-duty schedule that assigns kids to days and times for walks, play and training, with timers, a scoreboard and phone calendar reminders. A training tab has topic tabs (barking, crate, not listening, chewing, jumping and more) with every way to train each one, and step-by-step lessons for puppies through adult dogs, tailored to the dog's breed, mixed breed and age, including crate barking, not listening and chewing.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf0,#16120f);--card:light-dark(#ffffff,#221c17);--ink:light-dark(#231c15,#f6eee2);--mute:light-dark(#6d6155,#b9ab99);
+--gold:light-dark(#f2b134,#e0a127);--goldDeep:light-dark(#d18f12,#b97f10);--char:light-dark(#2a211a,#0d0b09);--tom:light-dark(#e4572e,#ff7a52);
+--line:light-dark(#eadfcd,#3a3029);--soft:light-dark(#fdf0d2,#2d2419);--ok:light-dark(#2f7d4f,#6fd19a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Nunito Sans",system-ui,sans-serif;line-height:1.1;margin:0}
+.in{max-width:1100px;margin:0 auto}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{background:var(--gold);color:#231c15;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
+.hero h1{font-size:clamp(30px,6vw,50px);font-weight:700}
+.hero p{margin:8px 0 18px;font-size:17px;max-width:46ch}
+.hero svg{width:clamp(120px,24vw,210px);height:auto;display:block}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--char);}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--char);z-index:6}
+nav .in{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:1 0 auto;background:none;border:0;color:#f6eee2;font:600 16px Fredoka,sans-serif;padding:14px 16px;min-height:48px;border-bottom:4px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{border-color:var(--gold);color:var(--gold)}
+main.band{padding-block:24px 64px}
+section[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.sub{color:var(--mute);font-size:15px}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:6px}
+h3{font-size:20px;margin-bottom:6px}
+button,.btn{font:700 15px "Nunito Sans",sans-serif;border-radius:12px;border:2px solid var(--char);background:var(--card);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+:root:not([data-theme=light]) button.ghost{border-color:var(--line)}
+button.pri{background:var(--char);color:#fff7e6;border-color:var(--char)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) button.pri{background:var(--gold);color:#1b140e;border-color:var(--gold)}}
+:root[data-theme=dark] button.pri{background:var(--gold);color:#1b140e;border-color:var(--gold)}
+button.ghost{border-color:var(--line)}
+button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+button.x{border:0;background:none;color:var(--mute);padding:6px 10px;min-height:44px;font-size:20px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+input,select{font:16px "Nunito Sans",sans-serif;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;max-width:100%}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 12px 3px 4px;font-weight:800;font-size:14px;background:var(--soft)}
+.dot{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.duty{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.duty:first-of-type{border-top:0}
+.time{font:600 20px Fredoka,sans-serif;min-width:70px}
+.duty .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.big{font:700 clamp(40px,8vw,64px)/1 Fredoka,sans-serif}
+.score{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700}
+.bar i{display:block;height:14px;border-radius:9px;background:var(--gold)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
+.day.today{border:2px solid var(--gold)}
+.day b{font-family:Fredoka,sans-serif;display:block;margin-bottom:6px}
+.slot{font-size:13px;border-radius:9px;padding:5px 7px;margin-bottom:5px;color:#fff;display:flex;justify-content:space-between;gap:4px;align-items:start}
+.slot button{border:0;background:none;color:#fff;padding:0 2px;min-height:auto;font-size:15px}
+@media(max-width:760px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:auto}}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{display:inline-flex;align-items:center;gap:0;font-weight:700}
+.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days span{display:inline-grid;place-items:center;min-width:48px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);cursor:pointer}
+.days input:checked+span{background:var(--char);color:#fff7e6;border-color:var(--char)}
+.days input:focus-visible+span{outline:3px solid var(--tom)}
+.trait{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;font-weight:700;font-size:15px}
+.pips{display:flex;gap:4px}.pips i{flex:1;height:10px;border-radius:6px;background:var(--line)}.pips i.on{background:var(--tom)}
+.stage{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0}
+.stage div{padding:8px 6px;border-radius:10px;background:var(--soft);font-size:13px;font-weight:700;text-align:center}
+.stage div.on{background:var(--char);color:#fff7e6}
+@media(max-width:560px){.stage{grid-template-columns:minmax(0,1fr)}.stage div{text-align:start}}
+details.mod{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+details.mod summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+details.mod summary::-webkit-details-marker{display:none}
+details.mod summary h3{font-size:18px;margin:0}
+details.mod .body{padding:0 16px 16px}
+details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
+.tag{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--soft);white-space:nowrap}
+.tag.m{background:var(--ok);color:#fff}.tag.p{background:var(--gold);color:#231c15}
+.warn{border-left:5px solid var(--tom);background:var(--soft);padding:10px 14px;border-radius:10px;margin:10px 0}
+.fit{border-left:5px solid var(--gold);background:var(--soft);padding:10px 14px;border-radius:10px;margin:10px 0}
+.topics{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));margin-top:12px}
+.topics button{text-align:start;border-color:var(--line);line-height:1.2;padding:12px 14px}
+.topics button small{display:block;font-weight:600;color:var(--mute);margin-top:2px}
+.topics button[aria-selected=true]{background:var(--char);color:#fff7e6;border-color:var(--char)}
+.topics button[aria-selected=true] small{color:#e8d9c2}
+.topics button.mine{border-color:var(--gold);border-width:2px}
+.way{font:700 13px "Nunito Sans",sans-serif;color:var(--tom);display:block}
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.filters button{flex:none}
+.filters button[aria-pressed=true]{background:var(--char);color:#fff7e6;border-color:var(--char)}
+.empty{text-align:center;padding:28px 16px}
+.note{font-size:14px;color:var(--mute)}
+.timer{font:700 22px Fredoka,sans-serif;color:var(--tom)}
+#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--char);color:#fff7e6;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:calc(100% - 32px)}
+@media(max-width:600px){.duty{grid-template-columns:minmax(0,1fr)}.duty .acts{justify-content:flex-start}.bar{grid-template-columns:5.5em minmax(0,1fr) 2.5em}}
+</style>
+
+<header class="band"><div class="in hero">
+ <div><h1>The Dog You Wish You Had</h1><p id="tagline">Who's on dog duty today, and the training that turns a wild pup into a great dog.</p></div>
+ <svg viewBox="0 0 220 170" aria-hidden="true">
+  <ellipse cx="112" cy="166" rx="86" ry="6" fill="#231c15" opacity=".18"/>
+  <path d="M60 170c-6-40 4-70 50-76 46 6 58 36 52 76z" fill="#3a2a1d"/>
+  <path d="M84 170c0-26 8-46 26-50 18 4 26 24 26 50z" fill="#e7c08a"/>
+  <path d="M58 60 46 8l44 30z" fill="#2a1e15"/><path d="M60 52 54 20l24 18z" fill="#c98b4f"/>
+  <path d="M162 60l12-52-44 30z" fill="#2a1e15"/><path d="M160 52l6-32-24 18z" fill="#c98b4f"/>
+  <path d="M110 26c34 0 56 22 56 52 0 26-20 46-56 46s-56-20-56-46c0-30 22-52 56-52z" fill="#3a2a1d"/>
+  <path d="M110 58c-14 0-30 12-30 32 0 18 14 32 30 32s30-14 30-32c0-20-16-32-30-32z" fill="#e7c08a"/>
+  <path d="M78 66c6-8 14-10 20-8-2 8-10 12-20 8zM142 66c-6-8-14-10-20-8 2 8 10 12 20 8z" fill="#e7c08a"/>
+  <circle cx="90" cy="72" r="7" fill="#1a120c"/><circle cx="130" cy="72" r="7" fill="#1a120c"/>
+  <circle cx="92" cy="70" r="2.2" fill="#fff"/><circle cx="132" cy="70" r="2.2" fill="#fff"/>
+  <path d="M100 92c0-6 20-6 20 0 0 6-6 9-10 9s-10-3-10-9z" fill="#1a120c"/>
+  <path d="M110 101v6M98 108c6 6 18 6 24 0" stroke="#1a120c" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M104 112c0 12 12 12 12 0z" fill="#e4572e"/>
+  <path d="M76 132h68l-6 12H82z" fill="#e4572e"/><circle cx="110" cy="146" r="7" fill="#f2b134" stroke="#231c15" stroke-width="2"/>
+ </svg>
+</div></header>
+<nav aria-label="Sections"><div class="in" role="tablist">
+ <button role="tab" data-tab="today" aria-selected="true">Today</button>
+ <button role="tab" data-tab="schedule" aria-selected="false">Dog duty</button>
+ <button role="tab" data-tab="training" aria-selected="false">Training</button>
+ <button role="tab" data-tab="dog" aria-selected="false">My dog</button>
+</div></nav>
+
+<main class="band"><div class="in">
+ <p id="status" class="note" hidden></p>
+
+ <section id="today">
+  <div class="grid">
+   <div class="card" style="grid-column:1/-1">
+    <div class="row" style="justify-content:space-between"><div><h2 id="todayTitle">Today</h2><p class="sub" id="todaySub"></p></div><div class="big" id="todayCount"></div></div>
+    <div id="todayList"></div>
+   </div>
+   <div class="card"><h3>This week's dog champs</h3><p class="sub">Finished dog-duty sessions since Monday.</p><div class="score" id="scores"></div></div>
+   <div class="card"><h3>Today's training focus</h3><div id="focus"></div></div>
+  </div>
+ </section>
+
+ <section id="schedule" hidden>
+  <h2>Dog duty schedule</h2>
+  <p class="sub">Give each kid their days. Every session is a set amount of time with the dog: a walk, play, training or a potty break.</p>
+  <div class="grid" style="margin:16px 0">
+   <div class="card">
+    <h3>The family</h3>
+    <div id="kidList" class="row" style="margin:8px 0 12px"></div>
+    <form id="kidForm" class="row"><label style="flex:1">Name<input id="kidName" autocomplete="off" placeholder="Kid's name" required></label><button class="pri" style="align-self:end">Add</button></form>
+   </div>
+   <div class="card">
+    <h3>Add dog duty</h3>
+    <form id="dutyForm" style="display:grid;gap:12px">
+     <label>Who<select id="dKid" required></select></label>
+     <div><div style="font-weight:700;font-size:14px;margin-bottom:4px">Days</div><div class="days" id="dDays"></div></div>
+     <div class="row">
+      <label style="flex:1">Time<input type="time" id="dTime" value="16:00" required></label>
+      <label style="flex:1">Minutes<input type="number" id="dMin" value="15" min="5" max="120" step="5" required></label>
+     </div>
+     <label>Activity<select id="dTask"></select></label>
+     <button class="pri">Add to schedule</button>
+    </form>
+   </div>
+  </div>
+  <div class="week" id="week"></div>
+  <div class="card" style="margin-top:16px">
+   <h3>Reminder alerts on their phones</h3>
+   <p>Each kid gets their own calendar file. Open it on their phone and tap Add: their dog-duty times repeat every week and the phone alerts them when it's time.</p>
+   <div class="row" id="icsBtns"></div>
+   <p class="note" id="icsNote">Change the schedule? Download and add the file again, and delete the old dog-duty events.</p>
+  </div>
+  <div class="card" id="alertCard" style="margin-top:16px" hidden>
+   <h3>Alarms on this phone</h3>
+   <p>Pick who uses this phone. It will alarm 10 minutes before and right at each of their dog-duty times, every week.</p>
+   <div class="row"><label style="flex:1">This phone is for<select id="alertFor"></select></label><button class="pri" id="alertOn" style="align-self:end">Turn on alarms</button></div>
+   <p class="note" id="alertNote"></p>
+  </div>
+  <div class="card" id="shareCard" style="margin-top:16px" hidden>
+   <h3>Copy the schedule to another phone</h3>
+   <p>The app keeps the schedule on this phone. To put the same dog, kids and schedule on another phone, copy this family code and paste it into the app on the other phone.</p>
+   <div class="row"><button class="ghost" id="codeMake">Show family code</button></div>
+   <textarea id="codeOut" readonly rows="3" style="width:100%;margin-top:10px;font:13px monospace;border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)" hidden aria-label="Family code"></textarea>
+   <form id="codeForm" class="row" style="margin-top:10px"><label style="flex:1">Paste a family code<input id="codeIn" autocomplete="off"></label><button class="pri" style="align-self:end">Load it</button></form>
+  </div>
+ </section>
+
+ <section id="training" hidden>
+  <div class="card" id="planCard"></div>
+  <h2 style="margin-top:28px">What are you dealing with?</h2>
+  <p class="sub">Pick a problem or skill. You'll get every way to train it, adjusted for your dog's breed and age.</p>
+  <div class="topics" id="filters" role="tablist" aria-label="Training topics"></div>
+  <div class="row" style="margin:14px 0 4px"><input id="q" type="search" placeholder="Or search (howling, crate, recall...)" aria-label="Search lessons" style="flex:1"></div>
+  <div id="topicHead"></div>
+  <div id="mods" style="margin-top:12px"></div>
+ </section>
+
+ <section id="dog" hidden>
+  <div class="grid">
+   <div class="card">
+    <h2>My dog</h2>
+    <form id="dogForm" style="display:grid;gap:12px;margin-top:10px">
+     <label>Name<input id="gName" autocomplete="off" placeholder="Dog's name"></label>
+     <label>Breed<select id="gB1"></select></label>
+     <label id="b2wrap">Mixed with (optional)<select id="gB2"></select></label>
+     <div class="row">
+      <label style="flex:1">Age: years<input type="number" id="gY" min="0" max="20" value="0"></label>
+      <label style="flex:1">Months<input type="number" id="gM" min="0" max="11" value="0"></label>
+     </div>
+     <button class="pri">Save my dog</button>
+    </form>
+   </div>
+   <div class="card" id="dogSum"></div>
+  </div>
+ </section>
+</div></main>
+<div id="toast" hidden></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const G={
+ herd:{n:"Herding",t:"Bred to move livestock: very smart, watchful and quick to learn, but bored herders invent jobs like chasing, circling and nipping at running kids' heels, and barking to control things.",tips:["Give a daily brain job: food puzzles, trick sessions, find-it games.","Stop running games where kids get chased. Redirect nips to a tug toy and freeze when nipped.","Teach 'leave it' and a strong recall early; car and bike chasing is common."]},
+ spitz:{n:"Northern / spitz",t:"Husky, Malamute, Akita and Shiba types: independent thinkers bred to pull or hunt on their own. Very vocal (howling, 'talking'), strong prey drive, diggers and escape artists.",tips:["Use high-value food and short, fun sessions. 'Why should I?' is a fair question to them; make the answer chicken.","Never trust off-leash recall in open areas. Use a long line and a secure fence.","Plenty of running, pulling or sniffing exercise cuts howling and digging."]},
+ sport:{n:"Sporting",t:"Retrievers, spaniels and pointers: eager to please, mouthy, high energy, love to carry things. Jumping and chewing are common in young ones.",tips:["Fetch, swimming and carrying games burn energy fast.","Give legal things to carry and chew so shoes are less tempting.","Reward four-paws-on-floor greetings every time."]},
+ hound:{n:"Hound",t:"Scent and sight hunters: follow their nose first, ears second. Baying, independent, and recall is hard when they catch a scent.",tips:["Train with food, not praise alone. Hounds work for pay.","Sniff walks and scent games tire them more than fast walks.","Keep them leashed or fenced; a hound on a scent won't hear you."]},
+ work:{n:"Working / guardian",t:"Big, strong dogs bred to guard or haul. Loyal and calm when raised well, but size makes manners urgent and some are naturally wary of strangers.",tips:["Socialize heavily before 16 weeks and keep it up through adolescence.","Teach loose-leash walking before they outweigh the kids.","Big breeds grow until 18–24 months: avoid long forced runs and lots of jumping during growth."]},
+ terr:{n:"Terrier",t:"Bred to dig out and fight vermin: bold, feisty, quick to bark, dig and chase small animals. Smart but easily bored.",tips:["Short, game-like sessions (3–5 minutes) beat long drills.","Give a legal dig spot and flirt-pole play for the chase urge.","Teach 'quiet' and 'leave it' early."]},
+ toy:{n:"Toy",t:"Small companion breeds: affectionate and alert, often barky. People carry them instead of training them, so manners slip. Potty training often takes longer.",tips:["Train them like a big dog: same rules, tiny treats.","Take them out more often for potty; small bladders.","Teach kids to sit on the floor to hold them; falls can injure small dogs."]},
+ bully:{n:"Bully breeds",t:"Pit bull, Staffordshire, bulldog and boxer types: very people-loving, strong and bouncy. Some become selective with other dogs as adults.",tips:["Strong leash manners and calm greetings matter because of their strength.","Socialize with calm, known dogs; don't rely on dog parks.","Flat-faced types overheat fast: exercise in cool hours."]},
+ nons:{n:"Companion",t:"A mixed group of companion breeds. Usually eager learners who need clear routines.",tips:["Consistency matters more than intensity: same cue words from everyone.","Mix brain games with walks."]},
+ mutt:{n:"Mixed / unknown",t:"Not sure of the mix? Watch what your dog loves to do (sniff, chase, carry, dig, bark) and use that as both the exercise and the reward.",tips:["Watch play style: chasers like fetch and flirt poles, sniffers like scent games, chewers need chews.","Start with the basics below; they work for every dog."]}};
+// [name, group, energy, vocal, independence, size]
+const B=[["Not sure / mixed","mutt",2,2,2,"m"],["Airedale Terrier","terr",3,2,2,"l"],["Akita","spitz",2,1,3,"l"],["Alaskan Malamute","spitz",3,2,3,"l"],["American Bully","bully",2,1,2,"m"],["American Pit Bull Terrier","bully",3,1,2,"m"],["American Staffordshire Terrier","bully",3,1,2,"m"],["Anatolian Shepherd","work",2,3,3,"l"],["Australian Cattle Dog (Heeler)","herd",3,2,2,"m"],["Australian Shepherd","herd",3,2,1,"m"],["Basset Hound","hound",1,3,3,"m"],["Beagle","hound",2,3,3,"s"],["Belgian Malinois","herd",3,2,1,"l"],["Bernese Mountain Dog","work",1,1,1,"l"],["Bichon Frise","nons",2,2,2,"s"],["Bloodhound","hound",2,3,3,"l"],["Border Collie","herd",3,2,1,"m"],["Boston Terrier","nons",2,1,1,"s"],["Boxer","bully",3,2,2,"l"],["Brittany","sport",3,2,1,"m"],["Bull Terrier","terr",2,1,3,"m"],["Bulldog","bully",1,1,3,"m"],["Cane Corso","work",2,1,2,"l"],["Catahoula Leopard Dog","herd",3,2,3,"l"],["Cavalier King Charles Spaniel","toy",1,1,1,"s"],["Chihuahua","toy",2,3,3,"s"],["Chow Chow","nons",1,1,3,"m"],["Cocker Spaniel","sport",2,2,1,"m"],["Collie","herd",2,2,1,"l"],["Coonhound","hound",2,3,3,"l"],["Dachshund","hound",2,3,3,"s"],["Dalmatian","nons",3,2,2,"l"],["Doberman Pinscher","work",3,2,1,"l"],["English Springer Spaniel","sport",3,2,1,"m"],["French Bulldog","bully",1,1,2,"s"],["German Shepherd","herd",3,2,1,"l"],["German Shorthaired Pointer","sport",3,2,2,"l"],["Golden Retriever","sport",3,1,1,"l"],["Goldendoodle / Labradoodle","sport",3,1,1,"l"],["Great Dane","work",1,1,2,"l"],["Great Pyrenees","work",1,3,3,"l"],["Greyhound","hound",1,1,2,"l"],["Havanese","toy",2,2,1,"s"],["Jack Russell Terrier","terr",3,3,3,"s"],["Labrador Retriever","sport",3,1,1,"l"],["Lhasa Apso","nons",1,3,3,"s"],["Maltese","toy",1,2,2,"s"],["Mastiff","work",1,1,2,"l"],["Miniature Schnauzer","terr",2,3,2,"s"],["Newfoundland","work",1,1,1,"l"],["Pembroke Welsh Corgi","herd",2,3,2,"m"],["Pomeranian","toy",2,3,2,"s"],["Poodle (Miniature / Toy)","toy",2,2,1,"s"],["Poodle (Standard)","nons",3,2,1,"l"],["Pug","toy",1,1,2,"s"],["Rhodesian Ridgeback","hound",2,1,3,"l"],["Rottweiler","work",2,1,2,"l"],["Saint Bernard","work",1,1,2,"l"],["Samoyed","spitz",2,3,2,"l"],["Scottish Terrier","terr",2,2,3,"s"],["Shetland Sheepdog","herd",2,3,1,"s"],["Shiba Inu","spitz",2,2,3,"m"],["Shih Tzu","toy",1,2,2,"s"],["Siberian Husky","spitz",3,3,3,"l"],["Vizsla","sport",3,2,1,"m"],["Weimaraner","sport",3,2,2,"l"],["West Highland White Terrier","terr",2,3,2,"s"],["Whippet","hound",2,1,2,"m"],["Yorkshire Terrier","terr",2,3,2,"s"]];
+const ST=[{k:"baby",n:"Baby puppy",r:"8–16 weeks",max:4,f:"The socialization window is open now and closes around 12–16 weeks. Focus on happy new experiences, potty routine, crate comfort, name, sit and gentle mouth.",s:"2–5 minute sessions, several times a day."},
+{k:"young",n:"Young puppy",r:"4–6 months",max:6,f:"Teething and chewing peak. Build come, down, leave it, loose leash and calm alone time. Keep socializing.",s:"5–10 minute sessions, 2–3 times a day."},
+{k:"teen",n:"Teenager",r:"6–18 months",max:18,f:"Adolescence: the dog tests limits, 'forgets' cues and gets bolder. This is normal and passes with consistency. Up the exercise and brain work, practice in harder places and don't drop the training now.",s:"10–15 minute sessions daily, plus cues used all day in real life."},
+{k:"adult",n:"Adult",r:"1½–7 years",max:84,f:"Polish everything: practice with distractions, at a distance and for longer. Keep learning new tricks for brain work.",s:"10–15 minutes a few times a week, plus daily life practice."},
+{k:"senior",n:"Senior",r:"7+ years",max:999,f:"Shorter, gentler walks and more sniffing and brain games. A sudden behavior change (barking at night, accidents, grumpiness) can be pain or illness: see the vet first.",s:"Short, easy sessions; keep the mind busy."}];
+const TASKS=[["walk","Walk"],["play","Play time"],["train","Training session"],["potty","Potty break"],["brush","Brush and cuddle"],["feed","Feed and water"]];
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],DAYL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const COLORS=["#e4572e","#2b7bb9","#7a4fb3","#c2185b","#1f8a70","#b8740d","#4a5a6a","#d14d8c"];
+const CAT={basics:"Basic commands",problems:"Problem behaviors",life:"Life skills"};
+// modules: id,cat,title,tags(boost),age(min months),why,steps,mistakes,warn?
+const M=[
+{id:"name",cat:"basics",t:"Name means 'look at me'",tags:"baby young i",why:"Every other cue starts with your dog looking at you. A dog that ignores its name ignores everything after it.",steps:["In a quiet room, say the name once in a happy voice.","The instant your dog looks at you, say 'Yes!' and give a treat.","Repeat 10 times, then try from a few steps away and in other rooms.","Add small distractions (a toy on the floor, a kid in the room).","Never use the name to scold. Name = good things only."],mx:["Repeating the name over and over.","Calling the name for things the dog dislikes (baths, crate when leaving)."]},
+{id:"sit",cat:"basics",t:"Sit",tags:"baby young",why:"The 'please' of the dog world: sit for food, doors, leash, petting.",steps:["Hold a treat at the nose and move it slowly up and back over the head.","When the rear touches the floor, say 'Yes!' and treat.","After 5 good reps, hide the treat and use the same hand motion.","Add the word 'Sit' just before the hand motion.","Ask for a sit before meals, doors and greeting people."],mx:["Pushing the rear down.","Saying 'sit sit sit'. Say it once, then help with the lure."]},
+{id:"down",cat:"basics",t:"Down",tags:"young teen",why:"A calm position that helps a wound-up dog settle.",steps:["From a sit, bring a treat from the nose straight down between the front paws.","Slowly slide it along the floor away from the dog.","Mark 'Yes!' the moment elbows touch, and treat on the floor.","Fade the treat into a hand signal (flat palm down), then add 'Down'.","Practice on a mat or bed to link it with relaxing."],mx:["Pulling on the leash to force it.","Only practicing in the kitchen."]},
+{id:"stay",cat:"basics",t:"Stay",tags:"young teen e",why:"Impulse control: the dog learns that holding still earns rewards.",steps:["Ask for sit or down. Show a flat palm and say 'Stay'.","Wait 1 second, mark and treat while the dog is still in place.","Build time: 2, 3, 5, 10 seconds. Then step back one step and return.","Build distance and time separately; never both at once.","Always walk back to release with 'Okay!' or 'Free!'."],mx:["Calling the dog out of a stay (that teaches leaving early).","Growing difficulty too fast. If the dog breaks twice, make it easier."]},
+{id:"come",cat:"basics",t:"Come when called",tags:"spitz hound i teen young",why:"The cue that can save your dog's life. Independent breeds need extra practice.",steps:["Pick a fresh word (like 'Here!') if 'come' has been ignored a lot.","Inside, say it once, run backwards, praise as the dog chases you, and give a jackpot (several treats).","Play 'ping-pong' with two family members calling the dog back and forth.","Move outside on a 20–30 foot long line. Call, and reel in gently only if needed.","Call often during play and then let the dog go back to playing, so coming doesn't always end the fun."],mx:["Calling for baths, nail trims or leaving the park.","Chasing the dog. Run away instead.","Punishing a dog that came slowly. It still came."],warn:"Husky, hound and other independent types may never be safe off-leash in open areas. Use a long line or fenced area."},
+{id:"leaveit",cat:"basics",t:"Leave it",tags:"young teen herd spitz hound terr sport",why:"Stops chewing, stealing, chasing and grabbing things off the floor.",steps:["Put a treat in your closed fist. Let the dog sniff and lick.","The moment they back off or look away, say 'Yes!' and give a different treat from the other hand.","Add the cue 'Leave it' when they back away fast.","Progress to an open hand, then a treat on the floor under your foot, then walking past dropped food on a leash.","Use it on walks for trash, cats and other dogs."],mx:["Rewarding with the treat they were told to leave.","Starting with something too tempting."]},
+{id:"drop",cat:"basics",t:"Drop it / trade",tags:"young sport herd",why:"Gets things out of the mouth without a chase or a fight, and prevents guarding.",steps:["While the dog holds a toy, put a great treat at their nose.","When the toy drops, say 'Yes!', give the treat, then give the toy back.","Add 'Drop' just before showing the treat.","Practice with low-value items first, then better ones.","Always trade; never grab out of the mouth."],mx:["Chasing a dog who has your sock. That's a great game for the dog.","Only asking for drop when the item is taken away forever."]},
+{id:"leash",cat:"basics",t:"Loose-leash walking (no pulling)",tags:"young teen work bully spitz sport e",why:"Pulling makes walks miserable, and kids can't safely walk a strong puller.",steps:["Use a well-fitted harness or flat collar and a 6-foot leash.","Start inside: reward every time the dog is beside your leg.","Outside, the moment the leash goes tight, stop and stand still like a tree.","When the leash loosens, say 'Yes!' and keep walking. Pulling never gets them anywhere.","Reward often at your side: every few steps at first.","Let them sniff on cue ('Go sniff') as a reward for walking nicely."],mx:["Walking forward while the leash is tight.","Expecting a teenager to walk nicely before burning some energy. Play in the yard first."],warn:"Kids should only walk a big puller once the dog walks well for adults, and never wrap the leash around their hand."},
+{id:"place",cat:"basics",t:"Go to your bed (place)",tags:"teen adult e v",why:"Gives the dog a job when the doorbell rings, during dinner or when kids are playing.",steps:["Toss a treat onto a mat or bed. Mark when all four paws are on it.","Wait for the dog to step on by themselves, then reward.","Add 'Place' and reward a down on the mat.","Build time with treats every few seconds, then spread them out.","Use it at the door, at meals and during busy times."],mx:["Using place as a punishment spot.","Forgetting to release the dog."]},
+{id:"wait",cat:"basics",t:"Wait at doors and food bowl",tags:"young teen e",why:"Stops door dashing and teaches patience.",steps:["Hold the food bowl. Lower it slowly; if the dog jumps up, raise it.","When the dog stays still while the bowl touches the floor, say 'Okay!' and let them eat.","At doors, open an inch; if the dog moves forward, close it gently.","Open more as the dog holds still, then release with 'Okay!'.","Everyone uses the same release word."],mx:["Slamming the door on the dog.","Different words from different family members."]},
+{id:"quiet",cat:"basics",t:"'Quiet' on cue",tags:"v teen adult",why:"Gives you a way to turn barking off instead of just yelling over it.",steps:["When the dog barks, wait for a breath of silence.","In that silence, say 'Quiet' calmly, then mark and treat.","Slowly ask for longer silence: 2, 5, 10 seconds before the treat.","Practice with a known trigger (knock on a table) at low level.","Thank the dog for one or two alert barks, then cue 'Quiet'."],mx:["Yelling. To the dog it sounds like you're barking along.","Rewarding while barking is still happening."]},
+{id:"crate",cat:"life",t:"Crate training from scratch",tags:"baby young",why:"A crate should be a den the dog chooses, not a jail. Done right, it prevents chewing and potty accidents and gives the dog a safe place.",steps:["Size: room to stand, turn around and lie flat. Use a divider for growing puppies.","Put it where the family is (living room or a bedroom at night), not in a garage or basement.","Toss treats in, door open, and let the dog wander in and out. Feed meals inside.","Close the door for a few seconds while they eat, then longer with a stuffed chew toy.","Practice short closed-door times while you're home and in the room, then leaving the room.","Always tire the dog and take them out to potty before crating.","Rough time limits during the day: puppies about their age in months plus one hour (max about 4–5), adults about 4–6 hours with breaks."],mx:["Using the crate as punishment.","Only crating when everyone leaves, so the crate predicts being alone.","Letting the dog out while it is barking."]},
+{id:"potty",cat:"life",t:"Potty training",tags:"baby young toy",why:"Accidents come from too much freedom too soon. Routine fixes almost every case.",steps:["Go out right after waking, eating, drinking, playing and crate time, and every 1–2 hours for young puppies.","Go to the same spot on leash. Stand still and be boring.","The moment they finish, praise and treat outside, right there.","If nothing happens in 5 minutes, back in the crate or on leash next to you for 10–15 minutes, then try again.","Supervise inside (leash or gated room). Freedom grows as the record stays clean.","Clean accidents with an enzyme cleaner so the smell doesn't invite repeats."],mx:["Rubbing the nose in it or yelling. That teaches hiding to pee.","Treating once you're back inside: too late."]},
+{id:"social",cat:"life",t:"Socialization",tags:"baby young work bully herd teen",why:"Dogs that meet lots of people, sounds, surfaces and calm dogs while young grow up less fearful and less reactive.",steps:["Aim for many short, happy meetings: men with hats, kids, wheelchairs, umbrellas, traffic, vacuums, car rides.","Pair each new thing with treats. Let the dog watch from a distance it's comfortable with.","Let the dog choose to approach; never force a scared dog closer.","Meet calm, vaccinated adult dogs you know, rather than busy dog parks.","Keep going through the teen months; fears can appear then too."],mx:["Flooding (too much, too close).","Stopping at 6 months."]},
+{id:"handling",cat:"life",t:"Handling: paws, ears, brushing, nails",tags:"baby young spitz",why:"Makes vet visits, grooming and nail trims easy instead of a wrestling match. Double-coated breeds need regular brushing.",steps:["Touch a paw for one second, then treat. Repeat with ears, mouth, tail.","Hold a little longer, then lift the paw, then touch the nail clippers to a nail.","Clip one nail and give a jackpot. Stop before the dog gets upset.","Brush for one minute with treats; build up.","Practice a 'chin rest' on your hand so the dog volunteers to hold still."],mx:["Doing all nails at once on a scared dog.","Only touching paws when trimming."]},
+{id:"alone",cat:"life",t:"Calm when home alone",tags:"young teen v e",why:"Prevents panic barking, howling and destruction when the family leaves.",steps:["Practice short departures: step outside for 10 seconds, come back calmly.","Build to 1, 5, 15, 30 minutes, staying under the time the dog stays calm.","Give a frozen stuffed chew toy only when you leave; pick it up when you're back.","Keep comings and goings boring: no big goodbyes or hellos.","Exercise and potty before leaving."],mx:["Jumping from minutes to an 8-hour day.","Big emotional goodbyes."],warn:"Drooling, injuring itself, nonstop howling or destroying doors and crates when alone can be separation anxiety. Ask your vet; medicine plus a behavior plan helps."},
+{id:"kids",cat:"life",t:"Kids and dog rules",tags:"baby young teen adult senior herd toy",why:"Most dog bites to children come from a dog the child knows. Simple house rules keep everyone safe and help kids actually enjoy the dog.",steps:["No hugging, kissing the face, climbing on, or riding the dog.","Leave a sleeping, eating or chewing dog alone.","The crate and dog bed are the dog's room: kids don't go in.","When the dog walks away, let it go.","Kids give treats with a flat hand, or toss them on the floor.","Young kids and the dog are always supervised by an adult.","Kids can run training: let each kid own one cue to teach."],mx:["Kids running and screaming around a herding or young dog (it triggers chasing and nipping)."],warn:"Learn the warning signs: lip licking, yawning, whale eye (white of the eye showing), freezing, growling. A growl is a warning; never punish it or you remove the warning."},
+{id:"brain",cat:"life",t:"Brain games (mental exercise)",tags:"e herd spitz sport terr teen",why:"Ten minutes of sniffing and problem solving can tire a dog like a long walk. A bored dog barks, chews and digs.",steps:["Feed meals from puzzle toys, a rubber chew toy or scattered in the grass.","Play 'find it': hide treats around a room, then the yard.","Teach a trick a week: spin, shake, touch, roll over.","Frozen stuffed chew toys for crate time (wet food or yogurt frozen inside).","Sniffy walks: let them smell for half the walk."],mx:["Only physical exercise for high-drive breeds; it just builds a fitter, still-bored dog."]},
+{id:"exercise",cat:"life",t:"Exercise by energy level",tags:"e teen spitz herd sport",why:"Much 'bad' behavior is unused energy. Match outlets to the breed.",steps:["Check your dog's energy target on the My Dog tab and spread it over the day.","Chasers: fetch, flirt pole. Sniffers: scent walks. Pullers (Husky types): hiking, canicross, or a harness for pulling a scooter as adults.","Split it among the family: that's what the dog duty schedule is for.","Growing large breeds: lots of free play, avoid long forced jogging until growth plates close (about 18 months)."],mx:["Weekend warrior: nothing all week, then a huge hike."]},
+{id:"cratebark",cat:"problems",t:"Barks, whines or howls in the crate or kennel",tags:"v spitz hound terr toy herd baby young teen",why:"Crate barking usually means one of four things: needs to potty, has energy left, hates being alone, or has learned that barking opens the door.",steps:["Rule out needs first: potty, water and a real exercise session right before crate time.","Move the crate closer to people, and cover three sides with a sheet if the dog reacts to things it sees.","Give a long-lasting job inside: frozen stuffed chew toy or a safe chew.","Never open the door during barking. Wait for 2–3 seconds of quiet, then let the dog out.","Reward quiet: drop a treat in when the dog is lying calmly, before any barking starts.","Practice short crate times while you're home, so the crate doesn't always mean being alone.","If the dog was crated a long time, shorten crate stretches: a midday dog-duty break for a teenager helps a lot.","White noise or calm music can mask house and outdoor sounds."],mx:["Yelling, banging the crate or spray bottles: it raises stress and barking.","Letting the dog out 'just this once' while barking. That teaches 'bark longer'.","Leaving soft blankets with a dog that eats them (choking and blockage risk). Use a chew-proof bed or nothing."],warn:"Bloody gums, broken teeth, bent bars, escaping or panicking in the crate are signs of real distress, not stubbornness. Stop forcing the crate and talk to your vet or a certified trainer; a sturdier crate alone won't fix panic."},
+{id:"listen",cat:"problems",t:"Doesn't listen / ignores you",tags:"i teen spitz hound terr",why:"Dogs do what pays. If ignoring you pays better (sniffing, chasing, playing), they'll ignore you. Teen dogs also go through a phase of 'selective hearing'.",steps:["Say a cue once. If the dog doesn't respond, help them (lure, step closer, make it easier) rather than repeating.","Use better rewards in harder places: cheese or chicken outside, kibble inside.","Practice in boring places first, then add distractions slowly.","Use life rewards: sit before the door opens, look before the leash clips, come before the ball is thrown.","Short sessions, end on a win. Two or three 5-minute sessions beat one long one.","Everyone uses the same words. Write them on the fridge.","Burn energy first; a dog with energy to spare can't focus."],mx:["Repeating a cue 5 times (the dog learns the 5th is the real one).","Only using cues to end fun things.","Expecting puppy-level training to work with a teenager in a new place."]},
+{id:"demandbark",cat:"problems",t:"Barking at you, the window or noises",tags:"v herd terr toy spitz teen adult",why:"Figure out the type: alert barking (sounds, people outside), demand barking (wants attention, food, play) or boredom barking.",steps:["Demand barking: turn away and wait. Reward the first quiet moment with what they wanted.","Teach a replacement: sit or go to bed to ask for things.","Window barking: block the view (window film, move the couch), and reward calm looking.","Alert barking: thank the dog, call them away to you, reward, then cue 'Quiet'.","Add more exercise and brain games for boredom barking.","Practice the 'Quiet' lesson."],mx:["Giving attention, even scolding, to demand barking.","Bark collars: they can make a fearful dog worse and don't teach what to do."]},
+{id:"chew",cat:"problems",t:"Chewing everything",tags:"young teen sport herd e",why:"Chewing is normal: teething up to about 7 months, then adolescent exploring and boredom. The goal is to aim it, not stop it.",steps:["Puppy-proof: shoes, cords, blankets and kids' toys out of reach.","Offer a variety of legal chews (rubber, nylon, frozen washcloth for teething).","Rotate toys so they stay interesting.","If the dog grabs something wrong, trade for a legal chew; praise when they chew it.","Supervise or crate/gate when you can't watch.","Bitter-tasting spray on furniture legs and baseboards can help."],mx:["Giving old shoes as toys (they can't tell old from new).","Punishing after the fact."],warn:"If a dog swallows fabric, toys or blanket pieces, watch for vomiting or not pooping and call your vet."},
+{id:"jump",cat:"problems",t:"Jumping on people",tags:"sport bully young teen e",why:"Dogs jump to reach faces and get attention. Any attention, even pushing them off, rewards it.",steps:["When the dog jumps, turn away and fold your arms. No eye contact, no words.","The moment four paws are on the floor, give calm attention or drop a treat at their feet.","Ask for a sit before greetings.","Keep a leash on during guests; step on it so jumping can't happen.","Kids practice too: 'be a tree' when the dog jumps."],mx:["Kneeing the dog or pushing (feels like play).","Some people allowing jumping and others not."]},
+{id:"nip",cat:"problems",t:"Mouthing and nipping",tags:"baby young herd sport",why:"Puppies explore with their mouths and herders nip to control movement. They need to learn people skin is fragile.",steps:["Keep toys ready. When teeth touch skin, freeze and say 'Oops', then offer a toy.","If the dog keeps biting, calmly end play for 30 seconds (step behind a gate).","Overtired puppies nip more: a nap in the crate often fixes the 'bitey hour'.","Play tug with rules: drop on cue, game ends if teeth hit hands.","Herding nips: kids stop running and stand still; teach the dog to chase a toy instead."],mx:["Hitting or holding the mouth shut.","Pulling hands away fast (it's like a squeaky toy)."]},
+{id:"dig",cat:"problems",t:"Digging",tags:"spitz terr e",why:"Huskies and terriers dig to cool off, to hunt and out of boredom.",steps:["Give a legal dig zone (sandbox) and bury toys or treats there.","More exercise and brain games.","Provide shade and water on hot days so they don't dig cool beds.","Supervise yard time; interrupt and redirect to the dig zone.","Block favorite spots with rocks or chicken wire buried just under the surface."],mx:["Leaving a bored dog alone in the yard for hours."]},
+{id:"escape",cat:"problems",t:"Escaping or damaging the crate",tags:"spitz e",why:"A dog that bends bars, chews through or digs at the crate is usually panicking, under-exercised or crated too long.",steps:["Shorten crate time and add a midday break.","Exercise hard and give a frozen chew before crating.","Restart crate training with short, happy sessions while home.","Try an exercise pen or a dog-proofed room instead of a crate.","Remove anything chewable it can pull in through the bars."],mx:["Zip-tying a panicking dog into a stronger crate."],warn:"If your dog is hurting itself to escape, stop crating for long periods and talk to your vet about separation or confinement anxiety."},
+{id:"counter",cat:"problems",t:"Stealing food / counter surfing",tags:"sport e teen",why:"Each successful steal is a jackpot. Prevention plus 'leave it' and 'place' fixes it.",steps:["Clear counters completely for a few weeks.","Reward the dog for lying on its bed while you cook.","Practice 'leave it' with food on low tables.","Use gates to keep the dog out of the kitchen at meals."],mx:["Leaving food out 'to test' the dog."]},
+{id:"guard",cat:"problems",t:"Growls over food or toys (guarding)",tags:"young teen",why:"Guarding is normal dog behavior but dangerous with kids. Teach that people near the bowl bring more good stuff.",steps:["Walk past the eating dog and toss a better treat into the bowl, then walk away.","Repeat daily until the dog looks happy when people approach.","Practice 'drop it' trades with toys.","Feed in a crate or a quiet room away from kids."],mx:["Taking the bowl away to 'show who's boss'.","Punishing growling."],warn:"If your dog snaps, bites or growls at kids over items, keep kids away from the dog while eating or chewing and get a certified behavior consultant or vet behaviorist."},
+{id:"chase",cat:"problems",t:"Chasing cats, cars, bikes and kids",tags:"herd spitz hound terr",why:"Prey drive and herding instinct are bred in. You can't remove it, but you can control it and give it an outlet.",steps:["Keep on leash or long line in open areas.","Practice 'look at me' and 'leave it' at a distance where your dog can still respond.","Reward looking at the trigger and then back at you.","Give legal chase outlets: flirt pole, fetch.","Slowly decrease distance over weeks."],mx:["Expecting recall to work mid-chase before it's trained."]}];
+
+M.push(
+{id:"reward",cat:"basics",t:"Find what your dog will work for",tags:"i teen spitz hound terr",why:"A dog that 'won't listen' often just isn't being paid enough. Every dog has a top reward; find yours and save it for hard moments.",steps:["Line up 5 foods: kibble, dog biscuit, cheese, hot dog bits, chicken. Offer two at a time and see which one the dog picks.","Rank them. Kibble is for easy stuff at home; cheese or chicken is for outside, distractions and recall.","Test life rewards too: a ball toss, tug, a sniff break, going through a door.","Keep treats tiny (pea-sized) so you can do 20+ reps.","Carry a treat pouch on walks so you can pay the moment the dog gets it right."],mx:["Using the same boring treat everywhere.","Giving the jackpot rewards for free during the day."]},
+{id:"calm",cat:"life",t:"Teach calm (settle on cue)",tags:"e v teen young herd sport",why:"Many dogs never learn how to turn off. Rewarding calm teaches the dog that relaxing pays, which cuts barking, jumping and zoomies.",steps:["Sit on the couch with the dog on a leash and a mat on the floor. Ignore any whining or pawing.","The moment the dog lies down, quietly drop a treat between its paws.","Keep dropping treats slowly while the dog stays lying down. Stay boring.","Reward signs of relaxing: head down, sighing, rolling onto a hip.","Practice daily for 10 minutes, then use it at dinner, during TV time and when guests come.","After exercise, give a chew on the mat to help the dog wind down."],mx:["Only noticing the dog when it is being wild.","Practicing when the dog is full of energy; exercise a little first."]});
+const TOPICS=[
+ {id:"barking",n:"Barking & howling",i:"Barking has different causes: needs not met, boredom, being alone, alerting to sounds, or learning that noise gets results. Work through these ways in order; most dogs need several at once.",w:["cratebark","demandbark","quiet","calm","alone","brain","exercise"]},
+ {id:"crate",n:"Crate & kennel",i:"Making the crate a calm, safe den, and fixing crying, barking and escape attempts in it.",w:["crate","cratebark","escape","alone","calm"]},
+ {id:"listen",n:"Not listening",i:"Ignoring cues is usually about rewards, distractions, energy or the teenage phase. Each way below fixes a different cause.",w:["listen","reward","name","come","leaveit","stay","brain"]},
+ {id:"chew",n:"Chewing & destroying",i:"Chewing is normal. The goal is to aim it at the right things and remove the reasons for destructive chewing.",w:["chew","drop","leaveit","brain","exercise","escape"]},
+ {id:"jump",n:"Jumping & over-excited",i:"Jumping, zoomies and wild greetings come from excitement plus attention. Teach calm alternatives.",w:["jump","calm","place","sit","wait","exercise"]},
+ {id:"bite",n:"Nipping & mouthing",i:"Teaching a soft mouth and giving the urge somewhere else to go.",w:["nip","drop","calm","kids"]},
+ {id:"leash",n:"Leash pulling & walks",i:"Loose-leash walking, plus handling distractions on walks.",w:["leash","name","leaveit","chase","reward"]},
+ {id:"recall",n:"Running off / won't come",i:"Getting your dog to come back every time, and controlling the urge to chase.",w:["come","chase","name","reward","wait"]},
+ {id:"potty",n:"Potty accidents",i:"Routine, supervision and the crate solve most accidents.",w:["potty","crate"]},
+ {id:"alone",n:"Home alone & anxiety",i:"Helping your dog stay calm when the family leaves.",w:["alone","crate","calm","cratebark"]},
+ {id:"dig",n:"Digging & escaping",i:"Giving diggers and escape artists a legal outlet and a secure setup.",w:["dig","escape","exercise","brain"]},
+ {id:"food",n:"Food stealing & guarding",i:"Counter surfing, grabbing food, and growling over bowls or toys.",w:["counter","guard","leaveit","wait","drop"]},
+ {id:"kids",n:"Kids & family safety",i:"House rules so kids and the dog stay safe and actually enjoy each other.",w:["kids","guard","nip","handling"]},
+ {id:"fear",n:"Fear & new things",i:"Building confidence with people, places, sounds and handling.",w:["social","handling","calm"]},
+ {id:"energy",n:"Too much energy",i:"Burning off energy the right way: body and brain.",w:["exercise","brain","calm","place"]},
+ {id:"basics",n:"Basic commands",i:"The core cues every dog should know, in the order to teach them.",w:["name","sit","down","stay","come","leaveit","drop","wait","place","quiet"]}];
+const MOD=Object.fromEntries(M.map(m=>[m.id,m]));
+
+/* ---------- per-dog tailoring of each lesson ---------- */
+// breed-group advice for specific lessons
+const GM={
+ herd:{name:"Herders learn fast. Practice in many rooms so they don't only listen in one place.",come:"Herders often circle instead of coming straight in. Reward only when they come all the way to your hand.",leaveit:"Use it on moving things too: rolling balls, running kids, bikes.",cratebark:"Herding dogs watch everything. Cover the crate on three sides and give a puzzle toy so their brain has a job.",listen:"A bored herder stops listening. Give two short brain sessions a day; obedience improves fast.",nip:"Heel-nipping is herding instinct. Kids freeze like statues; you redirect to a tug toy every time.",demandbark:"Herders bark to 'control' movement. Teach 'place' and reward calm watching at the window.",chew:"Most chewing is boredom here. Add food puzzles and a 5-minute trick session first.",quiet:"Practice right after exercise when the dog is calmer.",brain:"Herders need this daily. Try teaching names of toys ('get the ball', 'get the rope').",exercise:"Fetch, flirt pole and agility-style games. Mental work counts as much as running.",chase:"Herding chase is about control: stop it early with 'leave it' and a tug toy outlet."},
+ spitz:{name:"Independent dogs look away on purpose. Use chicken or cheese, not kibble, and keep it to 5 reps.",come:"Treat recall as lifelong practice. Use a long line outside, always; many Husky-type dogs are never off-leash safe.",leaveit:"Their prey drive is strong. Start far from cats and squirrels and use your best treats.",leash:"Bred to pull. A front-clip harness helps; save pulling for a proper pulling harness on hikes as an adult.",cratebark:"Husky-type dogs howl and 'talk' when they're bored or alone. They need real running or pulling exercise first, then a frozen chew. Never open the door during howling.",listen:"'What's in it for me?' is a fair question to these dogs. Make the answer worth it, keep it short and fun, and never repeat cues.",demandbark:"Expect talking and howling. Reward quiet moments heavily; you'll reduce it, not erase it.",quiet:"They'll talk back. Reward even 1 second of quiet at first.",dig:"Digging cool beds is normal for thick coats. Give shade, a cool spot and a dig pit.",escape:"Escape artists: check fences for gaps and digging; supervise yard time.",alone:"They're pack dogs and hate being alone. Build alone time very slowly and give lots of exercise first.",exercise:"Running, hiking and pulling suit them. Avoid hard exercise in heat.",chase:"Very strong prey drive. Leash or secure fence always; keep cats safe.",brain:"Scatter feed in the yard and use lick mats to calm them."},
+ sport:{name:"Eager to please: praise plus food works great.",come:"Use a ball or toy as a recall reward.",drop:"Retrievers love to carry. Trade for treats and give the item back often.",leash:"Strong and bouncy. Burn energy with fetch before walks.",chew:"Very mouthy. Always have a legal chew or toy they can carry.",jump:"Big greeters. Ask for sit and reward greetings at floor level.",cratebark:"Usually energy or loneliness. Play fetch before crating and keep the crate near people.",listen:"Short bursts of fetch can be the reward for good listening.",counter:"Food-motivated: keep counters clear and practice 'place' during meals.",nip:"Give a soft toy to carry during greetings so the mouth is busy."},
+ hound:{name:"Hounds follow their nose. Use smelly food rewards.",come:"Recall breaks down when they catch a scent. Long line outdoors, and practice where there are smells.",leaveit:"Practice with food on the ground; their nose will test you.",cratebark:"Hounds bay when lonely. Keep the crate where the family is and give a sniffy walk before crating.",listen:"Let sniffing be a reward: 'sit', then 'go sniff'.",demandbark:"Baying is bred in. Teach 'quiet' early and block views of the yard.",brain:"Scent games are perfect: hide treats and teach 'find it'.",chase:"Sight hounds chase anything that runs. Keep them leashed or fenced."},
+ work:{name:"Smart and serious. Calm, clear training works best.",leash:"Fix pulling now; this dog may outweigh your kids.",jump:"A big dog jumping knocks kids over. Make this a priority.",social:"Guardian breeds can grow wary of strangers. Lots of calm, positive meetings with visitors and new people.",cratebark:"Use a heavy-duty crate big enough for adult size, with a divider.",guard:"Big dogs guarding is serious; start trading games young.",exercise:"Growing big breeds: avoid long runs and lots of jumping until about 18–24 months."},
+ terr:{name:"Make it a game. Terriers quit boring drills.",cratebark:"Terriers bark at sounds. White noise and a covered crate help.",dig:"Born diggers. A dig pit with buried toys works better than trying to stop it.",demandbark:"Alert barkers. Thank them for one bark, then cue 'Quiet' and reward.",chase:"Very quick to chase small animals. Flirt pole play gives a legal outlet.",listen:"Short 3-minute sessions with games in between."},
+ toy:{name:"Use tiny treats (pea-sized or smaller).",potty:"Tiny bladders: go out more often, and consider a covered potty spot for cold or wet days.",cratebark:"Small dogs often bark from worry. Put the crate up off the floor near you at night.",demandbark:"Don't pick up a barking small dog; that rewards it.",jump:"Even small dogs shouldn't jump on people; reward floor greetings.",kids:"Teach kids to sit on the floor to hold a small dog. Drops and falls cause injuries.",handling:"Daily brushing and teeth care; small breeds often need it more."},
+ bully:{name:"People-lovers: praise and play are big rewards.",leash:"Very strong. Teach loose-leash early and use a good harness.",jump:"Enthusiastic greeters; four-on-the-floor matters with their strength.",social:"Socialize with calm known dogs; some become dog-selective as adults. Skip crowded dog parks.",exercise:"Flat-faced types overheat fast; exercise in cool hours.",cratebark:"Often loneliness. Practice short crate times while you're home."},
+ nons:{},mutt:{name:"Watch what your dog loves most (food, toys, praise, sniffing) and use that as the reward."}};
+// age stage advice for every lesson
+const SM={baby:"Puppy stage: keep sessions to 2–5 minutes, use food lures, and stop while it's still fun.",young:"Teething age: short sessions, plenty of chews, and expect some forgetting.",teen:"Teenager: they may 'forget' things they knew. Go back one step, practice in new places and keep rewards high.",adult:"Adult: practice with more distractions, longer times and farther distances.",senior:"Senior: go slower, use soft surfaces and shorter sessions. Sudden changes in behavior: check with the vet."};
+const MINAGE={place:4,stay:3,quiet:4,leash:3,alone:3,exercise:3,counter:4};
+function tailor(m,p){
+ const out=[];
+ if(!p.has)return out;
+ if(MINAGE[m.id]&&p.age<MINAGE[m.id])out.push(`At ${ageText(p.age)} this is early. Start very gently, and focus first on name, sit, potty, crate and socialization.`);
+ out.push(SM[p.stg.k]);
+ const list=[p.b1,p.b2].filter(Boolean);
+ const seen=new Set();
+ for(const b of list){const g=b[1];if(seen.has(g))continue;seen.add(g);const n=(GM[g]||{})[m.id];if(n)out.push((list.length>1||g!=="mutt"?b[0]+" side: ":"")+n)}
+ if(p.e>=3&&["crate","cratebark","alone","listen","chew","jump","escape","dig","demandbark","leash","stay"].includes(m.id))out.push("High-energy dog: do 30+ minutes of exercise or a brain game right before practicing this.");
+ if(p.v>=3&&["cratebark","quiet","demandbark","alone"].includes(m.id))out.push("Very vocal breed: expect some noise for life. Aim to shorten and soften barking, and reward every quiet moment.");
+ if(p.i>=3&&["come","listen","stay","leaveit","name"].includes(m.id))out.push("Independent breed: use top-value treats, 5 reps max, and never repeat a cue more than once.");
+ if(p.big&&["leash","jump","kids","crate"].includes(m.id))out.push("Large dog: size the crate for adult size with a divider, and get manners solid before kids handle the leash.");
+ return out;
+}
+
+/* ---------- state & storage ---------- */
+const S={dog:null,kids:{},duties:{},prog:{},log:{}};
+let db=null,mode="loading",timer=null,filter="plan";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d};
+const uid=()=>Math.random().toString(36).slice(2,10);
+function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+const LS="dogwish:v1";
+function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v)Object.assign(S,v)}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+const COLL={kids:"kids",duties:"duties",prog:"progress",log:"log"};
+async function put(k,id,data){
+ if(k==="dog"){S.dog=data}else{if(data==null)delete S[k][id];else S[k][id]=data}
+ render();
+ if(mode==="db"){try{
+   if(k==="dog")await db.doc("family/dog").set(data);
+   else if(data==null)await db.collection(COLL[k]).doc(id).delete();
+   else await db.collection(COLL[k]).doc(id).set(data);
+  }catch(e){toast(e?.code==="permission_denied"||e?.code==="not_granted"?"You can view this but not change it.":"Couldn't save. Check your connection.")}}
+ else lsSave();
+}
+async function boot(){
+ lsLoad();render();
+ try{db=await window.claude?.use?.("db")}catch(e){db=null}
+ if(!db){mode="local";setStatus(NATIVE?"":"Saved on this device only.");render();return}
+ mode="db";Object.assign(S,{dog:null,kids:{},duties:{},prog:{},log:{}});render();
+ let pending=5;const t=setTimeout(()=>setStatus("Can't reach your family's data yet. Showing what's loaded."),10000);
+ const done=snap=>{if(!snap.metadata?.fromCache&&!done[snap.k]){done[snap.k]=1;if(--pending===0){clearTimeout(t);setStatus("")}}};
+ const onErr=e=>{clearTimeout(t);setStatus("Couldn't load shared data ("+(e?.code||"error")+").")};
+ db.doc("family/dog").onSnapshot(s=>{S.dog=s.exists?s.data():null;s.k="dog";done(s);render()},onErr);
+ for(const k of ["kids","duties","prog"]){
+  db.collection(COLL[k]).onSnapshot(s=>{S[k]={};for(const d of s.docs)S[k][d.id]=d.data();s.k=k;done(s);render()},onErr);
+ }
+ db.collection("log").where("date",">=",ymd(weekStart())).onSnapshot(s=>{S.log={};for(const d of s.docs)S.log[d.id]=d.data();s.k="log";done(s);render()},onErr);
+}
+function setStatus(t){$("status").textContent=t;$("status").hidden=!t}
+
+/* ---------- dog profile ---------- */
+function profile(){
+ const d=S.dog||{};const b1=B.find(b=>b[0]===d.b1)||null;const b2=B.find(b=>b[0]===d.b2)||null;
+ const age=(+d.y||0)*12+(+d.m||0);
+ const list=[b1,b2].filter(Boolean);
+ const mx=i=>list.length?Math.max(...list.map(b=>b[i])):2;
+ const groups=[...new Set(list.map(b=>b[1]))];
+ const big=list.some(b=>b[5]==="l");
+ const stg=ST.find(s=>age<s.max)||ST[4];
+ return {d,b1,b2,age,e:mx(2),v:mx(3),i:mx(4),groups,big,stg,has:!!b1,
+  label:list.length?list.map(b=>b[0]).join(" × "):"your dog",
+  name:d.name||"your dog"};
+}
+function ageText(a){if(!a)return "age not set";const y=Math.floor(a/12),m=a%12;return [y?y+(y>1?" years":" year"):"",m?m+(m>1?" months":" month"):""].filter(Boolean).join(" ")}
+const EX={1:"about 30–60 minutes",2:"about 1–1½ hours",3:"about 1½–2+ hours, including brain work"};
+function scoreMod(m,p){
+ const tags=m.tags.split(" ");let s=0;
+ if(tags.includes(p.stg.k))s+=3;
+ for(const g of p.groups)if(tags.includes(g))s+=2;
+ if(p.v>=3&&tags.includes("v"))s+=3;else if(p.v>=2&&tags.includes("v"))s+=1;
+ if(p.e>=3&&tags.includes("e"))s+=2;
+ if(p.i>=3&&tags.includes("i"))s+=2;
+ if(S.prog[m.id]?.s==="m")s-=10;
+ return s;
+}
+
+/* ---------- render ---------- */
+function kidDot(k){return k?`<span class="dot" style="background:${esc(k.c)}">${esc((k.name||"?")[0].toUpperCase())}</span>`:""}
+function kidChip(k){return k?`<span class="chip">${kidDot(k)}${esc(k.name)}</span>`:`<span class="chip">Anyone</span>`}
+const taskName=t=>(TASKS.find(x=>x[0]===t)||[0,"Dog time"])[1];
+const fmtTime=t=>{if(!t)return "";let[h,m]=t.split(":").map(Number);const ap=h>=12?"pm":"am";h=h%12||12;return h+":"+String(m).padStart(2,"0")+" "+ap};
+const sortedDuties=()=>Object.entries(S.duties).sort((a,b)=>(a[1].time||"").localeCompare(b[1].time||""));
+function render(){renderToday();renderSched();renderTrain();renderDog()}
+
+function renderToday(){
+ const now=new Date(),dow=now.getDay(),today=ymd(now),p=profile();
+ $("todayTitle").textContent=DAYL[dow]+"'s dog duty";
+ const list=sortedDuties().filter(([,d])=>(d.days||[]).includes(dow));
+ const doneN=list.filter(([id])=>S.log[today+"_"+id]).length;
+ $("todayCount").textContent=list.length?doneN+"/"+list.length:"";
+ $("todaySub").textContent=list.length?(doneN===list.length?"All done today. Good job, team.":`${p.name==="your dog"?"The dog":p.name} is counting on you.`):"";
+ if(!Object.keys(S.kids).length&&!Object.keys(S.duties).length){
+  $("todayList").innerHTML=`<div class="empty"><h3>Set up dog duty</h3><p class="sub">Add your kids, then give each one their days and times.</p><button class="pri" data-go="schedule">Set up the schedule</button></div>`;
+ }else if(!list.length){$("todayList").innerHTML=`<p class="sub">Nobody is scheduled today. Add sessions on the Dog duty tab.</p>`}
+ else $("todayList").innerHTML=list.map(([id,d])=>{
+  const k=S.kids[d.kid],lg=S.log[today+"_"+id];const running=timer&&timer.id===id;
+  return `<div class="duty"><div class="time">${esc(fmtTime(d.time))}</div>
+   <div>${kidChip(k)} <b style="margin-left:6px">${esc(taskName(d.task))}</b> <span class="sub">· ${esc(d.min||15)} min</span>${lg?`<div class="note">Done at ${esc(new Date(lg.at).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}))}</div>`:""}${running?`<div class="timer" id="tick"></div>`:""}</div>
+   <div class="acts">${lg?`<button class="done" data-undo="${esc(id)}" aria-label="Mark not done">✓ Done</button>`:`${running?`<button class="ghost" data-stop>Stop timer</button>`:`<button class="ghost" data-timer="${esc(id)}">Start ${esc(d.min||15)} min</button>`}<button class="pri" data-done="${esc(id)}">Done</button>`}</div></div>`}).join("");
+ tick();
+ // scores
+ const ws=ymd(weekStart());const counts={};for(const l of Object.values(S.log))if(l.date>=ws)counts[l.kid]=(counts[l.kid]||0)+1;
+ const kids=Object.entries(S.kids);const mxc=Math.max(1,...Object.values(counts));
+ $("scores").innerHTML=kids.length?kids.sort((a,b)=>(counts[b[0]]||0)-(counts[a[0]]||0)).map(([id,k])=>`<div class="bar"><span>${esc(k.name)}</span><span><i style="width:${Math.max(3,(counts[id]||0)/mxc*100)}%;background:${esc(k.c)}"></i></span><span>${counts[id]||0}</span></div>`).join(""):`<p class="sub">Add kids to start the scoreboard.</p>`;
+ // focus
+ const plan=M.slice().sort((a,b)=>scoreMod(b,p)-scoreMod(a,p)).slice(0,6);
+ const f=plan[now.getDay()%plan.length];
+ $("focus").innerHTML=`<p class="sub">${p.has?`For ${esc(p.name)}, ${esc(p.stg.n.toLowerCase())} stage.`:`Set your dog's breed and age for a plan made for them.`}</p><h3 style="margin-top:8px">${esc(f.t)}</h3><p>${esc(f.steps[0])}</p><button class="ghost" data-open="${f.id}">See all steps</button>`;
+}
+function tick(){
+ const el=$("tick");if(!el||!timer)return;
+ const left=Math.max(0,timer.end-Date.now());const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+ el.textContent=left?`${m}:${String(s).padStart(2,"0")} left`:"Time's up! Tap Done.";
+}
+setInterval(()=>{if(timer){tick();if(Date.now()>=timer.end&&!timer.rang){timer.rang=1;beep();tick()}}},1000);
+let actx;function beep(){try{actx=actx||new AudioContext();[0,.35,.7].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.3);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.3)})}catch(e){}}
+
+function renderSched(){
+ const kids=Object.entries(S.kids);
+ $("kidList").innerHTML=kids.length?kids.map(([id,k])=>`<span class="chip">${kidDot(k)}${esc(k.name)}<button class="x" style="min-height:32px;padding:0 4px;font-size:16px" data-delkid="${esc(id)}" aria-label="Remove ${esc(k.name)}">×</button></span>`).join(""):`<span class="sub">No kids added yet.</span>`;
+ const sel=$("dKid"),cur=sel.value;
+ sel.innerHTML=kids.length?kids.map(([id,k])=>`<option value="${esc(id)}">${esc(k.name)}</option>`).join(""):`<option value="">Add a kid first</option>`;
+ if(cur&&S.kids[cur])sel.value=cur;
+ const dow=new Date().getDay(),order=[1,2,3,4,5,6,0];
+ $("week").innerHTML=order.map(i=>{
+  const items=sortedDuties().filter(([,d])=>(d.days||[]).includes(i));
+  return `<div class="day${i===dow?" today":""}"><b>${DAYL[i]}</b>${items.map(([id,d])=>{const k=S.kids[d.kid];return `<div class="slot" style="background:${esc(k?.c||"#6d6155")}"><span>${esc(fmtTime(d.time))} · ${esc(k?.name||"Anyone")}<br>${esc(taskName(d.task))} ${esc(d.min||15)}m</span><button data-deld="${esc(id)}" data-day="${i}" aria-label="Remove">×</button></div>`}).join("")||`<span class="note">Nobody yet</span>`}</div>`}).join("");
+ $("icsBtns").innerHTML=kids.length?kids.map(([id,k])=>`<button class="ghost" data-ics="${esc(id)}">${kidDot(k)} ${esc(k.name)}'s reminders</button>`).join("")+`<button class="ghost" data-ics="all">Everyone (parents)</button>`:`<span class="sub">Add kids and duty times first.</span>`;
+}
+
+function renderDog(){
+ const p=profile();
+ $("dogSum").innerHTML=p.has?`<h2>${esc(p.d.name||"Your dog")}</h2><p class="sub">${esc(p.label)} · ${esc(ageText(p.age))}</p>
+  <div class="stage">${ST.map(s=>`<div class="${s===p.stg?"on":""}">${esc(s.n)}<br><span style="font-weight:400">${esc(s.r)}</span></div>`).join("")}</div>
+  <div class="trait"><span>Energy</span><span class="pips">${pips(p.e)}</span></div>
+  <div class="trait"><span>Barking / howling</span><span class="pips">${pips(p.v)}</span></div>
+  <div class="trait"><span>Independent</span><span class="pips">${pips(p.i)}</span></div>
+  <p><b>Daily exercise:</b> ${EX[p.e]}. Split it across the family's dog-duty sessions.</p>
+  ${p.groups.map(g=>`<div class="fit"><b>${esc(G[g].n)}</b>: ${esc(G[g].t)}</div>`).join("")}
+  <p class="note">Every dog is an individual; breed traits are tendencies, not rules.</p>`
+ :`<div class="empty"><h2>Tell us about your dog</h2><p class="sub">Pick a breed (or two for a mix) and an age. The training plan adapts to both.</p></div>`;
+}
+const pips=n=>[1,2,3].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("");
+
+function renderTrain(){
+ const p=profile();
+ const plan=M.slice().sort((a,b)=>scoreMod(b,p)-scoreMod(a,p)).slice(0,6);
+ const mastered=M.filter(m=>S.prog[m.id]?.s==="m").length;
+ $("planCard").innerHTML=`<h2>${p.has?`Training plan for ${esc(p.name)}`:"Your training plan"}</h2>
+  <p class="sub">${p.has?`${esc(p.label)} · ${esc(ageText(p.age))} · ${esc(p.stg.n)} stage (${esc(p.stg.r)})`:`Set the breed and age on the My dog tab to tailor this plan.`}</p>
+  <div class="stage">${ST.map(s=>`<div class="${s===p.stg?"on":""}">${esc(s.n)}</div>`).join("")}</div>
+  <p><b>Right now:</b> ${esc(p.stg.f)}</p><p><b>Session length:</b> ${esc(p.stg.s)}</p>
+  ${p.groups.map(g=>`<div class="fit"><b>${esc(G[g].n)} tips</b><ul style="margin:6px 0 0;padding-left:20px">${G[g].tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}
+  <p style="margin-top:12px"><b>${mastered}</b> of ${M.length} lessons mastered.</p>`;
+ // topics ranked for this dog get a gold outline
+ const tScore=t=>t.w.slice(0,3).reduce((s,id)=>s+scoreMod(MOD[id],p),0);
+ const mine=new Set(p.has?TOPICS.slice().sort((a,b)=>tScore(b)-tScore(a)).slice(0,3).map(t=>t.id):[]);
+ const tabs=[{id:"plan",n:"For my dog",s:"Top picks"},...TOPICS.map(t=>({id:t.id,n:t.n,s:t.w.length+" ways"})),{id:"prog",n:"Practicing",s:"In progress"}];
+ $("filters").innerHTML=tabs.map(t=>`<button role="tab" data-filter="${t.id}" aria-selected="${filter===t.id}" class="${mine.has(t.id)?"mine":""}">${esc(t.n)}<small>${esc(t.s)}${mine.has(t.id)?" · common for your dog":""}</small></button>`).join("");
+ const q=$("q").value.trim().toLowerCase();
+ const topic=TOPICS.find(t=>t.id===filter);
+ let list=filter==="plan"?plan:filter==="prog"?M.filter(m=>S.prog[m.id]?.s==="p"):topic?topic.w.map(id=>MOD[id]):M;
+ if(q)list=M.filter(m=>(m.t+" "+m.why+" "+m.steps.join(" ")).toLowerCase().includes(q));
+ $("topicHead").innerHTML=q?`<div class="card" style="margin-top:12px"><h3>Search results</h3></div>`:topic?`<div class="card" style="margin-top:12px"><h2>${esc(topic.n)}</h2><p>${esc(topic.i)}</p><p class="sub">${list.length} ways to train this${p.has?`, each with steps for ${esc(p.name==="your dog"?"your "+p.label:p.name)} at ${esc(ageText(p.age))}`:""}.</p></div>`:filter==="plan"?`<div class="card" style="margin-top:12px"><h3>Top lessons for your dog right now</h3><p class="sub">${p.has?"Picked from the breed traits and age stage.":"Set the breed and age on the My dog tab for picks made for your dog."}</p></div>`:"";
+ const keep=renderTrain.topic===filter+q;renderTrain.topic=filter+q;
+ const open=new Set(keep?[...document.querySelectorAll("details.mod[open]")].map(d=>d.dataset.id):(topic&&!q&&list[0]?[list[0].id]:[]));
+ $("mods").innerHTML=list.length?list.map((m,ix)=>{const st=S.prog[m.id]?.s;return `<details class="mod" data-id="${m.id}" id="m-${m.id}"${open.has(m.id)?" open":""}><summary><div>${topic&&!q?`<span class="way">Way ${ix+1}</span>`:""}<h3>${esc(m.t)}</h3><span class="note">${CAT[m.cat]}</span></div>${st==="m"?`<span class="tag m">Mastered</span>`:st==="p"?`<span class="tag p">Practicing</span>`:""}</summary>
+  <div class="body"><p>${esc(m.why)}</p>${(()=>{const t=tailor(m,p);return t.length?`<div class="fit"><b>For ${esc(p.name)} (${esc(p.label)}, ${esc(ageText(p.age))})</b><ul style="margin:6px 0 0;padding-left:20px">${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:`<p class="note">Set your dog's breed and age on the My dog tab to get steps for your dog.</p>`})()}<h3 style="font-size:16px">Steps</h3><ol>${m.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+  ${m.mx?.length?`<h3 style="font-size:16px">Avoid</h3><ul style="padding-left:20px;margin:6px 0">${m.mx.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}
+  ${m.warn?`<div class="warn">${esc(m.warn)}</div>`:""}
+  <div class="row" style="margin-top:10px"><button class="${st==="p"?"pri":"ghost"}" data-prog="${m.id}" data-s="p">Practicing</button><button class="${st==="m"?"done":"ghost"}" data-prog="${m.id}" data-s="m">Mastered</button>${st?`<button class="ghost" data-prog="${m.id}" data-s="">Reset</button>`:""}</div></div></details>`}).join(""):`<p class="sub">No lessons match.</p>`;
+}
+
+/* ---------- forms ---------- */
+const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+$("gB1").innerHTML=opt("","Choose a breed")+B.map(b=>opt(b[0],b[0])).join("");
+$("gB2").innerHTML=opt("","Not mixed / don't know")+B.slice(1).map(b=>opt(b[0],b[0])).join("");
+$("dTask").innerHTML=TASKS.map(t=>opt(t[0],t[1])).join("");
+$("dDays").innerHTML=[1,2,3,4,5,6,0].map(i=>`<label><input type="checkbox" value="${i}" id="dd${i}"><span>${DAYS[i]}</span></label>`).join("");
+function fillDog(){const d=S.dog||{};if(document.activeElement?.closest?.("#dogForm"))return;$("gName").value=d.name||"";$("gB1").value=d.b1||"";$("gB2").value=d.b2||"";$("gY").value=d.y??0;$("gM").value=d.m??0}
+const _rd=renderDog;renderDog=function(){_rd();fillDog()};
+$("dogForm").addEventListener("submit",e=>{e.preventDefault();const b1=$("gB1").value;if(!b1){toast("Pick a breed (or 'Not sure / mixed').");return}
+ put("dog",null,{name:$("gName").value.trim().slice(0,40),b1,b2:$("gB2").value===b1?"":$("gB2").value,y:Math.max(0,Math.min(20,+$("gY").value||0)),m:Math.max(0,Math.min(11,+$("gM").value||0))});toast("Saved. Your training plan is updated.")});
+$("kidForm").addEventListener("submit",e=>{e.preventDefault();const n=$("kidName").value.trim().slice(0,30);if(!n)return;
+ const used=Object.values(S.kids).map(k=>k.c);const c=COLORS.find(c=>!used.includes(c))||COLORS[Object.keys(S.kids).length%COLORS.length];
+ put("kids",uid(),{name:n,c});$("kidName").value="";});
+$("dutyForm").addEventListener("submit",e=>{e.preventDefault();const kid=$("dKid").value;if(!kid){toast("Add a kid first.");return}
+ const days=[...document.querySelectorAll("#dDays input:checked")].map(i=>+i.value);if(!days.length){toast("Pick at least one day.");return}
+ put("duties",uid(),{kid,days,time:$("dTime").value||"16:00",min:Math.max(5,Math.min(120,+$("dMin").value||15)),task:$("dTask").value});
+ document.querySelectorAll("#dDays input").forEach(i=>i.checked=false);toast("Added to the schedule.")});
+$("q").addEventListener("input",renderTrain);
+
+/* ---------- calendar reminders ---------- */
+const BY=["SU","MO","TU","WE","TH","FR","SA"];
+function ics(kidId){
+ const p=profile();const pad=n=>String(n).padStart(2,"0");const now=new Date();
+ const stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+"T"+pad(now.getUTCHours())+pad(now.getUTCMinutes())+"00Z";
+ const clean=s=>String(s).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g," ");
+ const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//The Dog You Wish You Had//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Dog duty"];
+ for(const [id,d] of sortedDuties()){
+  if(kidId!=="all"&&d.kid!==kidId)continue;
+  const k=S.kids[d.kid];const [h,mi]=(d.time||"16:00").split(":").map(Number);
+  const first=new Date();first.setHours(0,0,0,0);while(!(d.days||[]).includes(first.getDay()))first.setDate(first.getDate()+1);
+  const ds=first.getFullYear()+pad(first.getMonth()+1)+pad(first.getDate())+"T"+pad(h)+pad(mi)+"00";
+  const title=`${k?k.name+": ":""}${taskName(d.task)} ${p.d.name||"the dog"} (${d.min||15} min)`;
+  L.push("BEGIN:VEVENT","UID:"+id+"@dogyouwishyouhad","DTSTAMP:"+stamp,"DTSTART:"+ds,"DURATION:PT"+(d.min||15)+"M","RRULE:FREQ=WEEKLY;BYDAY="+(d.days||[]).map(i=>BY[i]).join(","),"SUMMARY:"+clean(title),"DESCRIPTION:"+clean("Dog duty time! "+(d.min||15)+" minutes with "+(p.d.name||"the dog")+". Tap Done in the app when finished."),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+clean(title),"TRIGGER:-PT0M","END:VALARM","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+clean("In 10 minutes: "+title),"TRIGGER:-PT10M","END:VALARM","END:VEVENT");
+ }
+ L.push("END:VCALENDAR");return L.join("\r\n");
+}
+async function saveIcs(kidId){
+ const has=sortedDuties().some(([,d])=>kidId==="all"||d.kid===kidId);if(!has){toast("No dog-duty times for them yet.");return}
+ const name=(kidId==="all"?"Everyone":S.kids[kidId]?.name||"Kid").replace(/[^\w ]/g,"")+" dog duty.ics";
+ if(!window.claude){try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics(kidId)],{type:"text/calendar"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast("Open the file on the phone and tap Add.")}catch(e){toast("Couldn't save the file.")}return}
+ let dl=null;try{dl=await window.claude?.use?.("downloads")}catch(e){}
+ if(!dl){toast("Downloads aren't available here. Open this app in a web browser to get the file.");return}
+ try{const r=await dl.save({filename:name,data:new Blob([ics(kidId)],{type:"text/calendar"})});if(r!=="cancelled"&&r?.status!=="cancelled")toast("Open the file on the phone and tap Add.")}catch(e){toast(e?.code==="cancelled"?"Download cancelled.":"Couldn't save the file.")}
+}
+
+/* ---------- phone app: alarms and family code ---------- */
+const NATIVE=(()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}})();
+const LN=(()=>{try{return NATIVE&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin("LocalNotifications"):null}catch(e){return null}})();
+const lsGet=k=>{try{return localStorage.getItem(LS+":"+k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(LS+":"+k,v)}catch(e){}};
+function renderPhone(){
+ $("alertCard").hidden=!LN;$("shareCard").hidden=mode!=="local";
+ if(LN){const sel=$("alertFor"),cur=lsGet("alertFor")||"all";sel.innerHTML=opt("all","Everyone (parent phone)")+Object.entries(S.kids).map(([id,k])=>opt(id,k.name)).join("");sel.value=S.kids[cur]||cur==="all"?cur:"all";
+  $("alertNote").textContent=lsGet("alertsOn")==="1"?"Alarms are on. They update by themselves when the schedule changes.":"Alarms are off on this phone.";}
+}
+let schedT=null;
+async function scheduleAlarms(ask){
+ if(!LN)return;
+ try{
+  if(ask){const p=await LN.requestPermissions();if(p.display!=="granted"){toast("Allow notifications for this app in the phone's Settings.");return}}
+  else if(lsGet("alertsOn")!=="1")return;
+  const pend=await LN.getPending();if(pend?.notifications?.length)await LN.cancel({notifications:pend.notifications.map(n=>({id:n.id}))});
+  const who=lsGet("alertFor")||"all",dog=S.dog?.name||"the dog",list=[];let n=1;
+  for(const [,d] of sortedDuties()){if(who!=="all"&&d.kid!==who)continue;
+   const k=S.kids[d.kid],[h,m]=(d.time||"16:00").split(":").map(Number);
+   for(const day of d.days||[]){
+    const t=`${k?k.name+", it's":"It's"} dog time!`,b=`${taskName(d.task)} with ${dog} for ${d.min||15} minutes.`;
+    list.push({id:n++,title:t,body:b,schedule:{on:{weekday:day+1,hour:h,minute:m}}});
+    let bh=h,bm=m-10,bd=day;if(bm<0){bm+=60;bh--;if(bh<0){bh=23;bd=(bd+6)%7}}
+    list.push({id:n++,title:"Dog duty in 10 minutes",body:`${k?k.name+": ":""}${taskName(d.task)} with ${dog} at ${fmtTime(d.time)}.`,schedule:{on:{weekday:bd+1,hour:bh,minute:bm}}});
+   }}
+  if(list.length)await LN.schedule({notifications:list});
+  lsSet("alertsOn","1");renderPhone();if(ask)toast(list.length?`Alarms set: ${list.length/2} dog-duty times a week.`:"No dog-duty times for this person yet.");
+ }catch(e){toast("Couldn't set alarms: "+(e?.message||"error"))}
+}
+$("alertOn").addEventListener("click",()=>{lsSet("alertFor",$("alertFor").value);scheduleAlarms(true)});
+$("alertFor").addEventListener("change",()=>{lsSet("alertFor",$("alertFor").value);scheduleAlarms(false)});
+$("codeMake").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,dog:S.dog,kids:S.kids,duties:S.duties}))));const t=$("codeOut");t.value=code;t.hidden=false;t.select();try{await navigator.clipboard.writeText(code);toast("Code copied. Paste it into the app on the other phone.")}catch(e){toast("Copy the code in the box.")}});
+$("codeForm").addEventListener("submit",e=>{e.preventDefault();try{const v=JSON.parse(decodeURIComponent(escape(atob($("codeIn").value.trim()))));if(v.v!==1)throw 0;
+ S.dog=v.dog||null;S.kids=v.kids&&typeof v.kids==="object"?v.kids:{};S.duties=v.duties&&typeof v.duties==="object"?v.duties:{};lsSave();render();$("codeIn").value="";toast("Loaded. Pick who uses this phone and turn on alarms.")}catch(err){toast("That code didn't work. Copy it again.")}});
+const _rs=render;render=function(){_rs();renderPhone();clearTimeout(schedT);schedT=setTimeout(()=>scheduleAlarms(false),1500)};
+
+/* ---------- clicks & tabs ---------- */
+function show(tab){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));for(const s of ["today","schedule","training","dog"])$(s).hidden=s!==tab;try{localStorage.setItem(LS+":tab",tab)}catch(e){}}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const ds=b.dataset;const today=ymd(new Date());
+ if(ds.tab)show(ds.tab);
+ else if(ds.go)show(ds.go);
+ else if(ds.done){const d=S.duties[ds.done];if(timer?.id===ds.done)timer=null;put("log",today+"_"+ds.done,{date:today,duty:ds.done,kid:d?.kid||"",at:Date.now()});toast("Logged. Nice work!")}
+ else if(ds.undo)put("log",today+"_"+ds.undo,null);
+ else if(ds.timer){const d=S.duties[ds.timer];timer={id:ds.timer,end:Date.now()+(d?.min||15)*60000};try{actx=actx||new AudioContext();actx.resume()}catch(_){}renderToday()}
+ else if("stop" in ds){timer=null;renderToday()}
+ else if(ds.delkid){const id=ds.delkid;for(const [did,d] of Object.entries(S.duties))if(d.kid===id)put("duties",did,null);put("kids",id,null)}
+ else if(ds.deld){const d=S.duties[ds.deld];if(!d)return;const day=+ds.day;const left=(d.days||[]).filter(x=>x!==day);put("duties",ds.deld,left.length?{...d,days:left}:null)}
+ else if(ds.ics)saveIcs(ds.ics);
+ else if(ds.filter){filter=ds.filter;$("q").value="";renderTrain();try{localStorage.setItem(LS+":topic",filter)}catch(e){}$("topicHead").scrollIntoView({block:"start"})}
+ else if(ds.prog){put("prog",ds.prog,ds.s?{s:ds.s}:null)}
+ else if(ds.open){filter="all";$("q").value="";show("training");renderTrain();const el=$("m-"+ds.open);if(el){el.open=true;el.scrollIntoView({block:"start"})}}
+});
+try{const t=localStorage.getItem(LS+":tab");if(t&&$(t))show(t);const f=localStorage.getItem(LS+":topic");if(f&&(f==="plan"||f==="prog"||TOPICS.some(x=>x.id===f)))filter=f}catch(e){}
+boot();
+}
+</script>
+
+<script>try{if('serviceWorker' in navigator&&!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "The Dog You Wish You Had",
+  "short_name": "Dog Duty",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#f2b134",
+  "theme_color": "#f2b134",
+  "description": "Family dog duty schedule with reminders, plus dog training for every breed and age.",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
