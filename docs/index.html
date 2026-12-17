@@ -107,6 +107,7 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
 .topics button[aria-selected=true] small{color:#e8d9c2}
 .topics button.mine{border-color:var(--gold);border-width:2px}
 .way{font:700 13px "Nunito Sans",sans-serif;color:var(--tom);display:block}
+.locked .edit{display:none!important}.lockmsg{display:none}.locked .lockmsg{display:block}
 .filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .filters button{flex:none}
 .filters button[aria-pressed=true]{background:var(--char);color:#fff7e6;border-color:var(--char)}
@@ -164,9 +165,9 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
    <div class="card">
     <h3>The family</h3>
     <div id="kidList" class="row" style="margin:8px 0 12px"></div>
-    <form id="kidForm" class="row"><label style="flex:1">Name<input id="kidName" autocomplete="off" placeholder="Kid's name" required></label><button class="pri" style="align-self:end">Add</button></form>
+    <form id="kidForm" class="row edit"><label style="flex:1">Name<input id="kidName" autocomplete="off" placeholder="Kid's name" required></label><button class="pri" style="align-self:end">Add</button></form>
    </div>
-   <div class="card">
+   <div class="card edit">
     <h3>Add dog duty</h3>
     <form id="dutyForm" style="display:grid;gap:12px">
      <label>Who<select id="dKid" required></select></label>
@@ -193,6 +194,12 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
    <div class="row"><label style="flex:1">This phone is for<select id="alertFor"></select></label><button class="pri" id="alertOn" style="align-self:end">Turn on alarms</button></div>
    <p class="note" id="alertNote"></p>
   </div>
+  <div class="card" id="lockCard" style="margin-top:16px" hidden>
+   <h3>Parent lock</h3>
+   <p id="lockText"></p>
+   <form id="lockForm" class="row"><label style="flex:1"><span id="lockLabel">Parent PIN</span><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4 to 8 numbers"></label><button class="pri" id="lockBtn" style="align-self:end">Set PIN</button></form>
+   <div class="row" id="lockActs" style="margin-top:10px"></div>
+  </div>
   <div class="card" id="shareCard" style="margin-top:16px" hidden>
    <h3>Copy the schedule to another phone</h3>
    <p>The app keeps the schedule on this phone. To put the same dog, kids and schedule on another phone, copy this family code and paste it into the app on the other phone.</p>
@@ -216,7 +223,8 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
   <div class="grid">
    <div class="card">
     <h2>My dog</h2>
-    <form id="dogForm" style="display:grid;gap:12px;margin-top:10px">
+    <p class="note lockmsg">Locked by a parent. Unlock on the Dog duty tab to change the dog.</p>
+    <form id="dogForm" class="edit" style="display:grid;gap:12px;margin-top:10px">
      <label>Name<input id="gName" autocomplete="off" placeholder="Dog's name"></label>
      <label>Breed<select id="gB1"></select></label>
      <label id="b2wrap">Mixed with (optional)<select id="gB2"></select></label>
@@ -451,14 +459,14 @@ let actx;function beep(){try{actx=actx||new AudioContext();[0,.35,.7].forEach(t=
 
 function renderSched(){
  const kids=Object.entries(S.kids);
- $("kidList").innerHTML=kids.length?kids.map(([id,k])=>`<span class="chip">${kidDot(k)}${esc(k.name)}<button class="x" style="min-height:32px;padding:0 4px;font-size:16px" data-delkid="${esc(id)}" aria-label="Remove ${esc(k.name)}">×</button></span>`).join(""):`<span class="sub">No kids added yet.</span>`;
+ $("kidList").innerHTML=kids.length?kids.map(([id,k])=>`<span class="chip">${kidDot(k)}${esc(k.name)}<button class="x edit" style="min-height:32px;padding:0 4px;font-size:16px" data-delkid="${esc(id)}" aria-label="Remove ${esc(k.name)}">×</button></span>`).join(""):`<span class="sub">No kids added yet.</span>`;
  const sel=$("dKid"),cur=sel.value;
  sel.innerHTML=kids.length?kids.map(([id,k])=>`<option value="${esc(id)}">${esc(k.name)}</option>`).join(""):`<option value="">Add a kid first</option>`;
  if(cur&&S.kids[cur])sel.value=cur;
  const dow=new Date().getDay(),order=[1,2,3,4,5,6,0];
  $("week").innerHTML=order.map(i=>{
   const items=sortedDuties().filter(([,d])=>(d.days||[]).includes(i));
-  return `<div class="day${i===dow?" today":""}"><b>${DAYL[i]}</b>${items.map(([id,d])=>{const k=S.kids[d.kid];return `<div class="slot" style="background:${esc(k?.c||"#6d6155")}"><span>${esc(fmtTime(d.time))} · ${esc(k?.name||"Anyone")}<br>${esc(taskName(d.task))} ${esc(d.min||15)}m</span><button data-deld="${esc(id)}" data-day="${i}" aria-label="Remove">×</button></div>`}).join("")||`<span class="note">Nobody yet</span>`}</div>`}).join("");
+  return `<div class="day${i===dow?" today":""}"><b>${DAYL[i]}</b>${items.map(([id,d])=>{const k=S.kids[d.kid];return `<div class="slot" style="background:${esc(k?.c||"#6d6155")}"><span>${esc(fmtTime(d.time))} · ${esc(k?.name||"Anyone")}<br>${esc(taskName(d.task))} ${esc(d.min||15)}m</span><button class="edit" data-deld="${esc(id)}" data-day="${i}" aria-label="Remove">×</button></div>`}).join("")||`<span class="note">Nobody yet</span>`}</div>`}).join("");
  $("icsBtns").innerHTML=kids.length?kids.map(([id,k])=>`<button class="ghost" data-ics="${esc(id)}">${kidDot(k)} ${esc(k.name)}'s reminders</button>`).join("")+`<button class="ghost" data-ics="all">Everyone (parents)</button>`:`<span class="sub">Add kids and duty times first.</span>`;
 }
 
@@ -554,7 +562,28 @@ async function saveIcs(kidId){
 const NATIVE=(()=>{try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){return false}})();
 const LN=(()=>{try{return NATIVE&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin("LocalNotifications"):null}catch(e){return null}})();
 const lsGet=k=>{try{return localStorage.getItem(LS+":"+k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(LS+":"+k,v)}catch(e){}};
+// Parent lock: kids can pick their name, tap Done and get alarms, but not change the schedule, kids or dog.
+const pinHash=s=>{let h=5381;for(const c of "dogwish:"+s)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
+let unlocked=false;
+const isLocked=()=>mode==="local"&&!!S.pin&&!unlocked;
+function renderLock(){
+ const on=isLocked();document.body.classList.toggle("locked",on);
+ $("lockCard").hidden=mode!=="local";if(mode!=="local")return;
+ if(!S.pin){$("lockText").textContent="Set a PIN so kids can see the schedule and get their alarms, but can't change it. The PIN goes along with the family code, so kids' phones are locked too.";$("lockLabel").textContent="New parent PIN";$("lockBtn").textContent="Set PIN";$("lockForm").hidden=false;$("lockActs").innerHTML=""}
+ else if(on){$("lockText").textContent="The schedule is locked. Kids can pick their name for alarms and tap Done. A parent can unlock it to make changes.";$("lockLabel").textContent="Parent PIN";$("lockBtn").textContent="Unlock";$("lockForm").hidden=false;$("lockActs").innerHTML=""}
+ else{$("lockText").textContent="Unlocked: you can change the schedule. Lock it again before handing the phone back, and share a new family code after changes.";$("lockForm").hidden=true;$("lockActs").innerHTML=`<button class="pri" data-lock>Lock now</button><button class="ghost" data-nopin>Remove PIN</button>`}
+}
+$("lockForm").addEventListener("submit",e=>{e.preventDefault();const v=$("pinIn").value.trim();$("pinIn").value="";
+ if(!/^\d{4,8}$/.test(v)){toast("Use 4 to 8 numbers.");return}
+ if(!S.pin){S.pin=pinHash(v);unlocked=false;lsSave();render();toast("PIN set. The schedule is locked.")}
+ else if(pinHash(v)===S.pin){unlocked=true;render();toast("Unlocked.")}else toast("Wrong PIN.")});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if("lock" in b.dataset){unlocked=false;render();toast("Locked.")}
+ else if("nopin" in b.dataset){S.pin=null;unlocked=false;lsSave();render();toast("PIN removed.")}
+ else if(isLocked()&&b.closest(".edit")){e.stopImmediatePropagation();e.preventDefault();toast("Ask a parent to unlock.")}},true);
+document.addEventListener("submit",e=>{if(isLocked()&&e.target.closest(".edit")){e.stopImmediatePropagation();e.preventDefault();toast("Ask a parent to unlock.")}},true);
 function renderPhone(){
+ renderLock();
  $("alertCard").hidden=!LN;$("shareCard").hidden=mode!=="local";
  if(LN){const sel=$("alertFor"),cur=lsGet("alertFor")||"all";sel.innerHTML=opt("all","Everyone (parent phone)")+Object.entries(S.kids).map(([id,k])=>opt(id,k.name)).join("");sel.value=S.kids[cur]||cur==="all"?cur:"all";
   $("alertNote").textContent=lsGet("alertsOn")==="1"?"Alarms are on. They update by themselves when the schedule changes.":"Alarms are off on this phone.";}
@@ -581,9 +610,10 @@ async function scheduleAlarms(ask){
 }
 $("alertOn").addEventListener("click",()=>{lsSet("alertFor",$("alertFor").value);scheduleAlarms(true)});
 $("alertFor").addEventListener("change",()=>{lsSet("alertFor",$("alertFor").value);scheduleAlarms(false)});
-$("codeMake").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,dog:S.dog,kids:S.kids,duties:S.duties}))));const t=$("codeOut");t.value=code;t.hidden=false;t.select();try{await navigator.clipboard.writeText(code);toast("Code copied. Paste it into the app on the other phone.")}catch(e){toast("Copy the code in the box.")}});
+$("codeMake").addEventListener("click",async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({v:1,dog:S.dog,kids:S.kids,duties:S.duties,pin:S.pin||null}))));const t=$("codeOut");t.value=code;t.hidden=false;t.select();try{await navigator.clipboard.writeText(code);toast("Code copied. Paste it into the app on the other phone.")}catch(e){toast("Copy the code in the box.")}});
 $("codeForm").addEventListener("submit",e=>{e.preventDefault();try{const v=JSON.parse(decodeURIComponent(escape(atob($("codeIn").value.trim()))));if(v.v!==1)throw 0;
- S.dog=v.dog||null;S.kids=v.kids&&typeof v.kids==="object"?v.kids:{};S.duties=v.duties&&typeof v.duties==="object"?v.duties:{};lsSave();render();$("codeIn").value="";toast("Loaded. Pick who uses this phone and turn on alarms.")}catch(err){toast("That code didn't work. Copy it again.")}});
+ if(isLocked()&&v.pin!==S.pin){toast("This phone is locked. Use a family code from a parent, or unlock first.");return}
+ S.dog=v.dog||null;S.kids=v.kids&&typeof v.kids==="object"?v.kids:{};S.duties=v.duties&&typeof v.duties==="object"?v.duties:{};S.pin=typeof v.pin==="string"?v.pin:S.pin;unlocked=false;lsSave();render();$("codeIn").value="";toast("Loaded. Pick who uses this phone and turn on alarms.")}catch(err){toast("That code didn't work. Copy it again.")}});
 const _rs=render;render=function(){_rs();renderPhone();clearTimeout(schedT);schedT=setTimeout(()=>scheduleAlarms(false),1500)};
 
 /* ---------- clicks & tabs ---------- */

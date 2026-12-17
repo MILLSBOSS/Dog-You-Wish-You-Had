@@ -5,6 +5,7 @@ A family dog app for iPhone, iPad and Android.
 - **Dog duty:** add each kid and give them days and times to walk, play with, train or let out the dog (15 minutes, or any length). The Today screen shows who's up, has a timer and a Done button, and a weekly scoreboard of who did their share.
 - **Alarms:** in the phone app, pick who uses the phone and turn on alarms. It goes off 10 minutes before and at each of their dog-duty times, every week. The website version gives each kid a calendar file with the same reminders instead.
 - **Training:** 32 lessons from puppy to adult, grouped into 16 topics (barking and howling, crate and kennel, not listening, chewing, jumping, nipping, leash pulling, running off, potty, home alone, digging and escaping, food stealing and guarding, kids and family safety, fear, too much energy, basic commands). Pick your dog's breed (about 70, or two for a mixed breed) and age, and every lesson adds steps for that breed mix and age stage.
+- **Parent lock:** set a parent PIN on the Dog duty tab. Kids can still pick their name for alarms, use the timer and tap Done, but can't change the schedule, kids or dog. The PIN goes along with the family code, so kids' phones are locked too. Enter the PIN to unlock and make changes.
 - **Copy to another phone:** the app keeps the schedule on the phone. Use "Show family code" on the Dog duty tab and paste it into the app on another phone to copy the dog, kids and schedule.
 
 ---
