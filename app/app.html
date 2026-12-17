@@ -104,6 +104,8 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
 .empty{text-align:center;padding:28px 16px}
 .note{font-size:14px;color:var(--mute)}
 .timer{font:700 22px Fredoka,sans-serif;color:var(--tom)}
+#updBar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8;background:var(--card);color:var(--ink);border:2px solid var(--gold);border-radius:16px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:620px;margin:0 auto}
+#updBar[hidden]{display:none}#updBar b{font-family:Fredoka,sans-serif;font-size:18px;display:block}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--char);color:#fff7e6;padding:12px 18px;border-radius:12px;font-weight:700;z-index:9;max-width:calc(100% - 32px)}
 @media(max-width:600px){.duty{grid-template-columns:minmax(0,1fr)}.duty .acts{justify-content:flex-start}.bar{grid-template-columns:5.5em minmax(0,1fr) 2.5em}}
 </style>
@@ -230,6 +232,7 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
  </section>
 </div></main>
 <div id="toast" hidden></div>
+<div id="updBar" role="status" hidden><div><b>Update available</b><span id="updText"></span></div><div class="row"><button class="pri" id="updGo">Update</button><button class="ghost" id="updLater">Later</button></div></div>
 
 <script>
 {
@@ -619,6 +622,35 @@ $("codeForm").addEventListener("submit",e=>{e.preventDefault();try{const v=JSON.
  if(isLocked()&&v.pin!==S.pin){toast("This phone is locked. Use a family code from a parent, or unlock first.");return}
  S.dog=v.dog||null;S.kids=v.kids&&typeof v.kids==="object"?v.kids:{};S.duties=v.duties&&typeof v.duties==="object"?v.duties:{};S.pin=typeof v.pin==="string"?v.pin:S.pin;unlocked=false;lsSave();render();$("codeIn").value="";toast("Loaded. Pick who uses this phone and turn on alarms.")}catch(err){toast("That code didn't work. Copy it again.")}});
 const _rs=render;render=function(){_rs();renderPhone();clearTimeout(schedT);schedT=setTimeout(()=>scheduleAlarms(false),1500)};
+
+/* ---------- update check: phone apps and website (the Claude version updates by itself) ---------- */
+(()=>{
+ const V=window.APP_VERSION;if(!V||window.claude)return;
+ const plat=NATIVE?((window.Capacitor.getPlatform&&window.Capacitor.getPlatform())||"ios"):"web";
+ let info=null,last=0;
+ async function check(){
+  if(info||Date.now()-last<20*60000)return;last=Date.now();
+  try{
+   const url=NATIVE?`https://github.com/${window.APP_REPO}/releases/latest/download/latest.json?t=${Date.now()}`:`version.json?t=${Date.now()}`;
+   const r=await fetch(url,{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+   if(j&&typeof j.version==="string"&&j.version!==V){info=j;show()}
+  }catch(e){}
+ }
+ function show(){
+  $("updText").textContent=plat==="android"?" Tap Update to download it, then open the file and tap Update. Your dog, kids and schedule stay."
+   :plat==="ios"?" Tap Update to get the new iPhone file, then put it on with Sideloadly on your computer like before. Your schedule stays."
+   :" Tap Update to load the newest version.";
+  $("updGo").textContent=plat==="ios"?"Get update":"Update";$("updBar").hidden=false;
+ }
+ $("updGo").addEventListener("click",async()=>{
+  if(!info)return;
+  if(plat==="web"){try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}location.replace(location.pathname+"?v="+encodeURIComponent(info.version));return}
+  const target=plat==="android"?info.apk:info.page;
+  if(typeof target==="string"&&target.startsWith("https://github.com/"))location.href=target;
+ });
+ $("updLater").addEventListener("click",()=>{$("updBar").hidden=true});
+ setTimeout(check,3000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+})();
 
 /* ---------- clicks & tabs ---------- */
 function show(tab){document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));for(const s of ["today","schedule","training","dog"])$(s).hidden=s!==tab;try{localStorage.setItem(LS+":tab",tab)}catch(e){}}

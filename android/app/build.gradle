@@ -7,8 +7,9 @@ android {
         applicationId "com.bossdog.dogyouwishyouhad"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // CI passes -PappBuild=<run number> so every new build is a newer version
+        versionCode Integer.parseInt((project.findProperty("appBuild") ?: "1").toString())
+        versionName "1.0." + (project.findProperty("appBuild") ?: "1")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,7 +17,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // One fixed key (from the ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD repo secrets),
+    // so a new .apk installs over the old one and keeps the family's data.
+    def familyKey = file("dogapp.keystore")
+    def familyPw = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
+    signingConfigs {
+        family {
+            if (familyKey.exists()) {
+                storeFile familyKey
+                storePassword familyPw
+                keyAlias "dogapp"
+                keyPassword familyPw
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (familyKey.exists()) signingConfig signingConfigs.family
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

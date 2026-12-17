@@ -48,6 +48,9 @@ Download it on the phone, tap it, allow "install unknown apps" if asked, then ta
 
 ## For developers
 
+**Android signing key (one-time):** so each new `.apk` installs over the old one, add two secrets in **Settings → Secrets and variables → Actions**: `ANDROID_KEYSTORE_BASE64` (the keystore file, base64) and `ANDROID_KEYSTORE_PASSWORD`. Keep them private; never commit the keystore.
+
+
 - `app/app.html` is the whole app (one file). `node tools/build-web.js` turns it into `docs/index.html` for the website and phone apps.
 - Phone apps use Capacitor (`ios/`, `android/`) with `@capacitor/local-notifications` for alarms. App ID: `com.bossdog.dogyouwishyouhad`.
 - Training advice is general guidance. For bites, panic in the crate or self-injury, see a vet or certified behavior professional.
