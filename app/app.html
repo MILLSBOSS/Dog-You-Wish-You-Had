@@ -56,7 +56,14 @@ label{display:grid;gap:4px;font-weight:700;font-size:14px}
 .bar i{display:block;height:14px;border-radius:9px;background:var(--gold)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:120px}
-.day.today{border:2px solid var(--gold)}
+html{scroll-padding-top:80px}
+.day{cursor:pointer}.day.sel{border:2px solid var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.day b .tag{font-family:"Nunito Sans",sans-serif;vertical-align:middle;margin-left:4px}
+.slot .slotbtn{all:unset;flex:1;display:grid;cursor:pointer;color:#fff;min-height:40px}
+.slot .slotbtn:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:6px}
+.slot .hint{font-size:11px;opacity:.8}
+.slot.editing{outline:3px solid var(--ink);outline-offset:2px}
+.locked .slot .hint{display:none}
 .day b{font-family:Fredoka,sans-serif;display:block;margin-bottom:6px}
 .slot{font-size:13px;border-radius:9px;padding:5px 7px;margin-bottom:5px;color:#fff;display:flex;justify-content:space-between;gap:4px;align-items:start}
 .slot button{border:0;background:none;color:#fff;padding:0 2px;min-height:auto;font-size:15px}
@@ -151,7 +158,7 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
     <form id="kidForm" class="row edit"><label style="flex:1">Name<input id="kidName" autocomplete="off" placeholder="Kid's name" required></label><button class="pri" style="align-self:end">Add</button></form>
    </div>
    <div class="card edit">
-    <h3>Add dog duty</h3>
+    <h3 id="dTitle">Add dog duty</h3>
     <form id="dutyForm" style="display:grid;gap:12px">
      <label>Who<select id="dKid" required></select></label>
      <div><div style="font-weight:700;font-size:14px;margin-bottom:4px">Days</div><div class="days" id="dDays"></div></div>
@@ -160,7 +167,7 @@ details.mod ol{padding-left:22px;margin:8px 0}details.mod li{margin-bottom:6px}
       <label style="flex:1">Minutes<input type="number" id="dMin" value="15" min="5" max="120" step="5" required></label>
      </div>
      <label>Activity<select id="dTask"></select></label>
-     <button class="pri">Add to schedule</button>
+     <div class="row"><button class="pri" id="dSave" style="flex:1">Add to schedule</button><button type="button" class="ghost" id="dCancel" hidden>Cancel</button></div>
     </form>
    </div>
   </div>
@@ -336,7 +343,7 @@ function tailor(m,p){
 
 /* ---------- state & storage ---------- */
 const S={dog:null,kids:{},duties:{},prog:{},log:{}};
-let db=null,mode="loading",timer=null,filter="plan";
+let db=null,mode="loading",timer=null,filter="plan",selDay=new Date().getDay(),editId=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -449,7 +456,7 @@ function renderSched(){
  const dow=new Date().getDay(),order=[1,2,3,4,5,6,0];
  $("week").innerHTML=order.map(i=>{
   const items=sortedDuties().filter(([,d])=>(d.days||[]).includes(i));
-  return `<div class="day${i===dow?" today":""}"><b>${DAYL[i]}</b>${items.map(([id,d])=>{const k=S.kids[d.kid];return `<div class="slot" style="background:${esc(k?.c||"#6d6155")}"><span>${esc(fmtTime(d.time))} · ${esc(k?.name||"Anyone")}<br>${esc(taskName(d.task))} ${esc(d.min||15)}m</span><button class="edit" data-deld="${esc(id)}" data-day="${i}" aria-label="Remove">×</button></div>`}).join("")||`<span class="note">Nobody yet</span>`}</div>`}).join("");
+  return `<div class="day${i===selDay?" sel":""}" data-selday="${i}"><b>${DAYL[i]}${i===dow?` <span class="tag">Today</span>`:""}</b>${items.map(([id,d])=>{const k=S.kids[d.kid];return `<div class="slot${id===editId&&i===selDay?" editing":""}" style="background:${esc(k?.c||"#6d6155")}"><button class="slotbtn" data-editd="${esc(id)}" data-day="${i}" aria-label="Edit ${esc(k?.name||"")} ${esc(DAYL[i])}"><span>${esc(fmtTime(d.time))} · ${esc(k?.name||"Anyone")}</span><span>${esc(taskName(d.task))} ${esc(d.min||15)}m</span><span class="hint">Tap to edit</span></button><button class="edit" data-deld="${esc(id)}" data-day="${i}" aria-label="Remove from ${esc(DAYL[i])}">×</button></div>`}).join("")||`<span class="note">Nobody yet</span>`}</div>`}).join("");
  $("icsBtns").innerHTML=kids.length?kids.map(([id,k])=>`<button class="ghost" data-ics="${esc(id)}">${kidDot(k)} ${esc(k.name)}'s reminders</button>`).join("")+`<button class="ghost" data-ics="all">Everyone (parents)</button>`:`<span class="sub">Add kids and duty times first.</span>`;
 }
 
@@ -511,9 +518,23 @@ $("kidForm").addEventListener("submit",e=>{e.preventDefault();const n=$("kidName
  put("kids",uid(),{name:n,c});$("kidName").value="";});
 $("dutyForm").addEventListener("submit",e=>{e.preventDefault();const kid=$("dKid").value;if(!kid){toast("Add a kid first.");return}
  const days=[...document.querySelectorAll("#dDays input:checked")].map(i=>+i.value);if(!days.length){toast("Pick at least one day.");return}
- put("duties",uid(),{kid,days,time:$("dTime").value||"16:00",min:Math.max(5,Math.min(120,+$("dMin").value||15)),task:$("dTask").value});
- document.querySelectorAll("#dDays input").forEach(i=>i.checked=false);toast("Added to the schedule.")});
+ const data={kid,days,time:$("dTime").value||"16:00",min:Math.max(5,Math.min(120,+$("dMin").value||15)),task:$("dTask").value};
+ const was=editId;if(was&&S.duties[was])put("duties",was,data);else put("duties",uid(),data);
+ if(!days.includes(selDay))selDay=days[0];
+ endEdit();toast(was?"Changes saved.":"Added to the schedule.")});
+function endEdit(){editId=null;$("dTitle").textContent="Add dog duty";$("dSave").textContent="Add to schedule";$("dCancel").hidden=true;
+ document.querySelectorAll("#dDays input").forEach(i=>i.checked=+i.value===selDay);renderSched()}
+function startEdit(id,day){const d=S.duties[id];if(!d)return;editId=id;selDay=day;
+ $("dKid").value=d.kid;$("dTime").value=d.time||"16:00";$("dMin").value=d.min||15;$("dTask").value=d.task||"walk";
+ document.querySelectorAll("#dDays input").forEach(i=>i.checked=(d.days||[]).includes(+i.value));
+ $("dTitle").textContent=`Edit ${S.kids[d.kid]?.name||""}'s dog duty`.replace("Edit 's","Edit");$("dSave").textContent="Save changes";$("dCancel").hidden=false;
+ renderSched();$("dTitle").closest(".card").scrollIntoView({block:"start",behavior:"smooth"})}
+$("dCancel").addEventListener("click",endEdit);
 $("q").addEventListener("input",renderTrain);
+// tap a day to highlight it; if not editing, the Add form starts with that day ticked
+$("week").addEventListener("click",e=>{if(e.target.closest("button"))return;const d=e.target.closest(".day");if(!d)return;selDay=+d.dataset.selday;
+ if(!editId)document.querySelectorAll("#dDays input").forEach(i=>i.checked=+i.value===selDay);renderSched()});
+document.querySelectorAll("#dDays input").forEach(i=>i.checked=+i.value===selDay);
 
 /* ---------- calendar reminders ---------- */
 const BY=["SU","MO","TU","WE","TH","FR","SA"];
@@ -610,7 +631,8 @@ document.addEventListener("click",e=>{
  else if(ds.timer){const d=S.duties[ds.timer];timer={id:ds.timer,end:Date.now()+(d?.min||15)*60000};try{actx=actx||new AudioContext();actx.resume()}catch(_){}renderToday()}
  else if("stop" in ds){timer=null;renderToday()}
  else if(ds.delkid){const id=ds.delkid;for(const [did,d] of Object.entries(S.duties))if(d.kid===id)put("duties",did,null);put("kids",id,null)}
- else if(ds.deld){const d=S.duties[ds.deld];if(!d)return;const day=+ds.day;const left=(d.days||[]).filter(x=>x!==day);put("duties",ds.deld,left.length?{...d,days:left}:null)}
+ else if(ds.editd){if(typeof isLocked==="function"&&isLocked()){selDay=+ds.day;renderSched();return}startEdit(ds.editd,+ds.day)}
+ else if(ds.deld){if(ds.deld===editId)endEdit();const d=S.duties[ds.deld];if(!d)return;const day=+ds.day;const left=(d.days||[]).filter(x=>x!==day);put("duties",ds.deld,left.length?{...d,days:left}:null)}
  else if(ds.ics)saveIcs(ds.ics);
  else if(ds.filter){filter=ds.filter;$("q").value="";renderTrain();try{localStorage.setItem(LS+":topic",filter)}catch(e){}$("topicHead").scrollIntoView({block:"start"})}
  else if(ds.prog){put("prog",ds.prog,ds.s?{s:ds.s}:null)}
